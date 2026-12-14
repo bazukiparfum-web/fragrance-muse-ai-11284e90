@@ -1731,6 +1731,10 @@ export type Database = {
       }
       spots_remaining: { Args: Record<PropertyKey, never>; Returns: number }
       total_redemptions: { Args: Record<PropertyKey, never>; Returns: number }
+      trim_production_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       validate_referral_code: { Args: { _code: string }; Returns: Json }
     }
     Enums: {

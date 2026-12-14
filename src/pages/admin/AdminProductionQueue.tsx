@@ -65,7 +65,7 @@ const AdminProductionQueue = () => {
         .from('production_queue')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(100),
+        .limit(500),
       supabase.from('pumps' as any).select('*').order('position'),
     ]);
     if (queueRes.error) toast.error(queueRes.error.message);

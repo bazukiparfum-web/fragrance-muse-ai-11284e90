@@ -15,6 +15,13 @@
       "when": 1795160863694,
       "tag": "0001_tighten_public_insert_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797247149378,
+      "tag": "0002_queue_completion_formula_and_cap",
+      "breakpoints": true
     }
   ]
 }
