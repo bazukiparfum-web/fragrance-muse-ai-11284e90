@@ -2,8 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.95.0';
 import { corsHeaders } from 'https://esm.sh/@supabase/supabase-js@2.95.0/cors';
 import mqtt from 'npm:mqtt@5.10.1';
 import { computePumpDispense } from '../_shared/productionFormula.ts';
-
-const MQTT_TOPIC = 'OrderQueue';
+import { MQTT_PUBLISH_TOPIC } from '../_shared/mqttTopics.ts';
 
 type MqttResult = { id: string; ok: boolean; error?: string };
 
@@ -67,7 +66,7 @@ async function publishJobs(admin: any, ids: string[]): Promise<MqttResult[]> {
     payloads.set(j.id, payload);
     try {
       await new Promise<void>((res, rej) =>
-        client.publish(MQTT_TOPIC, JSON.stringify(payload), { qos: 1 }, (err?: Error) => (err ? rej(err) : res())),
+        client.publish(MQTT_PUBLISH_TOPIC, JSON.stringify(payload), { qos: 1 }, (err?: Error) => (err ? rej(err) : res())),
       );
       results.push({ id: j.id, ok: true });
     } catch (e) {
@@ -87,7 +86,7 @@ async function publishJobs(admin: any, ids: string[]): Promise<MqttResult[]> {
     await admin.from('machine_messages').insert(results.map((r) => {
       const j = (jobs ?? []).find((x: any) => x.id === r.id);
       return {
-        job_id: r.id, fragrance_code: j?.fragrance_code ?? null, topic: MQTT_TOPIC,
+        job_id: r.id, fragrance_code: j?.fragrance_code ?? null, topic: MQTT_PUBLISH_TOPIC,
         payload: payloads.get(r.id) ?? {}, ok: r.ok, error: r.error ?? null,
       };
     }));

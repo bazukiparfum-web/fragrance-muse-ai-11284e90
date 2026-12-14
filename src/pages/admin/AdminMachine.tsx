@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { MQTT_PUBLISH_TOPIC, MQTT_SUBSCRIBE_TOPIC } from '../../../supabase/functions/_shared/mqttTopics';
 
 interface PumpLine { pump: string; note: string | null; ml: number; percentage?: number; seconds?: number | null }
 interface Msg {
@@ -37,7 +38,8 @@ const AdminMachine = () => {
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       <h1 className="font-serif text-3xl font-bold mb-2">Machine</h1>
-      <p className="text-muted-foreground mb-6">Live feed of messages sent to the machine on OrderQueue.</p>
+      <p className="text-muted-foreground mb-2">Live feed of messages sent to the machine on {MQTT_PUBLISH_TOPIC}.</p>
+      <p className="text-muted-foreground mb-6">Machine feedback topic: {MQTT_SUBSCRIBE_TOPIC}. Automatic completion reception is not connected yet.</p>
 
       <div className="flex flex-wrap gap-2 mb-6">
         {(['all', 'sent', 'failed'] as const).map((f) => (
