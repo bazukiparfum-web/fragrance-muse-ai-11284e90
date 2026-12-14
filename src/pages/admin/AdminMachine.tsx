@@ -39,7 +39,7 @@ const AdminMachine = () => {
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       <h1 className="font-serif text-3xl font-bold mb-2">Machine</h1>
       <p className="text-muted-foreground mb-2">Live feed of messages sent to the machine on {MQTT_PUBLISH_TOPIC}.</p>
-      <p className="text-muted-foreground mb-6">Machine feedback topic: {MQTT_SUBSCRIBE_TOPIC}. Automatic completion reception is not connected yet.</p>
+      <p className="text-muted-foreground mb-6">Machine feedback topic: {MQTT_SUBSCRIBE_TOPIC}. Completion reports from the machine appear here automatically.</p>
 
       <div className="flex flex-wrap gap-2 mb-6">
         {(['all', 'sent', 'failed'] as const).map((f) => (
@@ -57,20 +57,26 @@ const AdminMachine = () => {
       ) : (
         <div className="space-y-4">
           {shown.map((m) => {
-            const pumps: PumpLine[] = Array.isArray(m.payload?.pumps) ? m.payload.pumps : [];
-            const total = m.payload?.total_seconds ?? pumps.reduce((s, p) => s + (p.seconds ?? 0), 0);
+            const isFeedback = m.topic === MQTT_SUBSCRIBE_TOPIC;
+            const pumps: PumpLine[] = Array.isArray(m.payload?.pumps) ? m.payload.pumps
+              : Array.isArray(m.payload?.pumps_executed)
+                ? m.payload.pumps_executed.map((x: any) => ({ pump: x.pump, note: x.note ?? null, ml: x.ml_dispensed ?? 0, seconds: null }))
+                : [];
+            const total = m.payload?.total_seconds ?? m.payload?.actual_duration_seconds ?? pumps.reduce((s, p) => s + (p.seconds ?? 0), 0);
             return (
               <Card key={m.id} className="p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div>
                     <p className="font-semibold">{m.fragrance_code ?? '—'}</p>
                     <p className="text-xs text-muted-foreground">
-                      Job {m.job_id?.slice(0, 8)} · {m.payload?.size} · qty {m.payload?.quantity} · {new Date(m.created_at).toLocaleString()}
+                      {isFeedback ? `From machine ${m.payload?.machine_id ?? ''} ·` : 'To machine ·'} Job {m.job_id?.slice(0, 8)}{m.payload?.size ? ` · ${m.payload.size}` : ''}{m.payload?.quantity ? ` · qty ${m.payload.quantity}` : ''} · {new Date(m.created_at).toLocaleString()}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-muted-foreground">Total {Number(total).toFixed(1)}s</span>
-                    <Badge variant={m.ok ? 'default' : 'destructive'}>{m.ok ? 'Sent' : 'Failed'}</Badge>
+                    <Badge variant={m.ok ? 'default' : 'destructive'}>
+                      {isFeedback ? (m.ok ? 'Completed by machine' : 'Machine report') : (m.ok ? 'Sent' : 'Failed')}
+                    </Badge>
                   </div>
                 </div>
                 {m.error && <p className="text-sm text-destructive mb-3">{m.error}</p>}
