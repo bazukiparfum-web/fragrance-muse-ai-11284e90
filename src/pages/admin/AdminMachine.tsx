@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { confirmedPumps, slotKey } from '../../../supabase/functions/_shared/machineRegisters';
 import { MQTT_PUBLISH_TOPIC, MQTT_SUBSCRIBE_TOPIC } from '../../../supabase/functions/_shared/mqttTopics';
 
 interface PumpLine { pump: string; note: string | null; ml: number; percentage?: number; seconds?: number | null }
@@ -58,7 +59,16 @@ const AdminMachine = () => {
         <div className="space-y-4">
           {shown.map((m) => {
             const isFeedback = m.topic === MQTT_SUBSCRIBE_TOPIC;
-            const pumps: PumpLine[] = Array.isArray(m.payload?.pumps) ? m.payload.pumps
+            const confirmed = isFeedback ? confirmedPumps(m.payload) : [];
+            const sent = confirmed.length && m.job_id
+              ? (rows ?? []).find((r) => r.job_id === m.job_id && r.topic !== MQTT_SUBSCRIBE_TOPIC && Array.isArray(r.payload?.pumps))
+              : undefined;
+            const pumps: PumpLine[] = confirmed.length
+              ? confirmed.map((n) => {
+                  const s = (sent?.payload.pumps as PumpLine[] | undefined)?.find((x) => Number(String(x.pump).match(/(\d+)$/)?.[1]) === n);
+                  return { pump: slotKey(n), note: s?.note ?? null, ml: s?.ml ?? 0, percentage: s?.percentage, seconds: s?.seconds ?? null };
+                })
+              : Array.isArray(m.payload?.pumps) ? m.payload.pumps
               : Array.isArray(m.payload?.pumps_executed)
                 ? m.payload.pumps_executed.map((x: any) => ({ pump: x.pump, note: x.note ?? null, ml: x.ml_dispensed ?? 0, seconds: null }))
                 : [];
@@ -69,13 +79,13 @@ const AdminMachine = () => {
                   <div>
                     <p className="font-semibold">{m.fragrance_code ?? '—'}</p>
                     <p className="text-xs text-muted-foreground">
-                      {isFeedback ? `From machine ${m.payload?.machine_id ?? ''} ·` : 'To machine ·'} Job {m.job_id?.slice(0, 8)}{m.payload?.size ? ` · ${m.payload.size}` : ''}{m.payload?.quantity ? ` · qty ${m.payload.quantity}` : ''} · {new Date(m.created_at).toLocaleString()}
+                      {isFeedback ? `From machine ${m.payload?.machine_id ?? m.payload?.slavename ?? ''} ·` : 'To machine ·'} Job {m.job_id?.slice(0, 8) ?? 'not matched'}{m.payload?.size ? ` · ${m.payload.size}` : ''}{m.payload?.quantity ? ` · qty ${m.payload.quantity}` : ''} · {new Date(m.created_at).toLocaleString()}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-muted-foreground">Total {Number(total).toFixed(1)}s</span>
                     <Badge variant={m.ok ? 'default' : 'destructive'}>
-                      {isFeedback ? (m.ok ? 'Completed by machine' : 'Machine report') : (m.ok ? 'Sent' : 'Failed')}
+                      {isFeedback ? (m.ok ? 'Completed by machine' : m.job_id ? 'Machine report' : 'Unmatched machine report') : (m.ok ? 'Sent' : 'Failed')}
                     </Badge>
                   </div>
                 </div>

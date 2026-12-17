@@ -3,6 +3,7 @@ import { corsHeaders } from 'https://esm.sh/@supabase/supabase-js@2.95.0/cors';
 import mqtt from 'npm:mqtt@5.10.1';
 import { computePumpDispense } from '../_shared/productionFormula.ts';
 import { MQTT_PUBLISH_TOPIC } from '../_shared/mqttTopics.ts';
+import { buildRegisterPayload } from '../_shared/machineRegisters.ts';
 
 type MqttResult = { id: string; ok: boolean; error?: string };
 
@@ -53,9 +54,8 @@ async function publishJobs(admin: any, ids: string[]): Promise<MqttResult[]> {
         seconds: r > 0 ? +(p.ml / r).toFixed(1) : null,
       };
     });
-    const payload = {
-      job_id: j.id,
-      fragrance_code: j.fragrance_code,
+    // Logged for the dashboard; only `registers` goes to the machine.
+    const logged: any = {
       size: j.size,
       quantity: j.quantity,
       total_ml: plan.totalVolumeMl,
@@ -63,10 +63,12 @@ async function publishJobs(admin: any, ids: string[]): Promise<MqttResult[]> {
       pumps: pumpLines,
       sent_at: new Date().toISOString(),
     };
-    payloads.set(j.id, payload);
+    payloads.set(j.id, logged);
     try {
+      const registers = buildRegisterPayload(plan.perPump, Math.floor(Date.now() / 1000));
+      logged.registers = registers;
       await new Promise<void>((res, rej) =>
-        client.publish(MQTT_PUBLISH_TOPIC, JSON.stringify(payload), { qos: 1 }, (err?: Error) => (err ? rej(err) : res())),
+        client.publish(MQTT_PUBLISH_TOPIC, JSON.stringify(registers), { qos: 1 }, (err?: Error) => (err ? rej(err) : res())),
       );
       results.push({ id: j.id, ok: true });
     } catch (e) {
