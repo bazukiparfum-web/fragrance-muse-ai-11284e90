@@ -815,6 +815,7 @@ export type Database = {
           machine_notes: string | null
           order_id: string | null
           quantity: number
+          recipe_code: string | null
           saved_scent_id: string | null
           size: string
           started_at: string | null
@@ -830,6 +831,7 @@ export type Database = {
           machine_notes?: string | null
           order_id?: string | null
           quantity?: number
+          recipe_code?: string | null
           saved_scent_id?: string | null
           size: string
           started_at?: string | null
@@ -844,6 +846,7 @@ export type Database = {
           machine_notes?: string | null
           order_id?: string | null
           quantity?: number
+          recipe_code?: string | null
           saved_scent_id?: string | null
           size?: string
           started_at?: string | null
@@ -865,6 +868,38 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      production_recipe_allocations: {
+        Row: {
+          job_id: string
+          recipe_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          job_id: string
+          recipe_code: string
+        }
+        Update: {
+          job_id?: string
+          recipe_code?: string
+        }
+        Relationships: []
+      }
+      production_recipe_counter: {
+        Row: {
+          next_number: number
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          next_number?: number
+          singleton?: boolean
+        }
+        Update: {
+          next_number?: number
+          singleton?: boolean
+        }
+        Relationships: []
       }
       profiles: {
         Row: {

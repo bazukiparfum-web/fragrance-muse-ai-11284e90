@@ -32,6 +32,7 @@ import {
 
 interface QueueItem {
   id: string;
+  recipe_code: string | null;
   fragrance_code: string;
   size: string;
   quantity: number;
@@ -171,6 +172,7 @@ const AdminProductionQueue = () => {
         pumpCols[`${pump.pump_id}_ml`] = row?.ml ?? 0;
       }
       return {
+        recipe_code: it.recipe_code ?? '',
         fragrance_code: it.fragrance_code,
         size: it.size,
         quantity: it.quantity,
@@ -313,6 +315,7 @@ const AdminProductionQueue = () => {
       if (statusFilter !== 'all' && it.status !== statusFilter) return false;
       if (!q) return true;
       return (
+        (it.recipe_code ?? '').toLowerCase().includes(q) ||
         it.fragrance_code.toLowerCase().includes(q) ||
         it.size.toLowerCase().includes(q) ||
         it.status.toLowerCase().includes(q)
@@ -497,13 +500,14 @@ const AdminProductionQueue = () => {
                       <Checkbox
                         checked={selectedIds.has(it.id)}
                         onCheckedChange={() => toggleRow(it.id)}
-                        aria-label={`Select ${it.fragrance_code}`}
+                        aria-label={`Select ${it.recipe_code ?? it.fragrance_code}`}
                       />
                     </TableCell>
                     <TableCell className="font-mono text-xs align-top">
+                      <div className="font-semibold text-sm text-foreground">{it.recipe_code ?? '—'}</div>
                       <Link
                         to={`/admin/formulas?code=${encodeURIComponent(it.fragrance_code)}`}
-                        className="inline-flex items-center gap-1 hover:text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary hover:underline"
                         title="Open in Formula Library"
                       >
                         {it.fragrance_code}
@@ -596,13 +600,20 @@ const AdminProductionQueue = () => {
       <Sheet open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
         <SheetContent className="w-full sm:max-w-xl overflow-auto">
           <SheetHeader>
-            <SheetTitle>Job {selected?.fragrance_code}</SheetTitle>
+            <SheetTitle>Job {selected?.recipe_code ?? '—'}</SheetTitle>
           </SheetHeader>
           {selected && (
             <div className="mt-6 space-y-5 text-sm">
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant={statusColor(selected.status) as any}>{selected.status}</Badge>
                 <Badge variant="outline">{selected.size}</Badge>
+                <Link
+                  to={`/admin/formulas?code=${encodeURIComponent(selected.fragrance_code)}`}
+                  className="inline-flex items-center gap-1 text-xs font-mono text-muted-foreground hover:text-primary hover:underline"
+                >
+                  Formula: {selected.fragrance_code}
+                  <BookOpen className="h-3 w-3 opacity-60" />
+                </Link>
                 {selected.formula?.intensity && (
                   <Badge variant="outline">Intensity: {selected.formula.intensity}</Badge>
                 )}

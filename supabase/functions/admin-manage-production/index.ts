@@ -3,7 +3,7 @@ import { corsHeaders } from 'https://esm.sh/@supabase/supabase-js@2.95.0/cors';
 import mqtt from 'npm:mqtt@5.10.1';
 import { computePumpDispense } from '../_shared/productionFormula.ts';
 import { MQTT_PUBLISH_TOPIC } from '../_shared/mqttTopics.ts';
-import { buildRegisterPayload } from '../_shared/machineRegisters.ts';
+import { buildRegisterPayload, isProductionRecipe } from '../_shared/machineRegisters.ts';
 
 type MqttResult = { id: string; ok: boolean; error?: string };
 
@@ -28,7 +28,7 @@ function connectBroker(): Promise<any> {
 
 async function publishJobs(admin: any, ids: string[]): Promise<MqttResult[]> {
   const [{ data: jobs }, { data: pumps }] = await Promise.all([
-    admin.from('production_queue').select('id, fragrance_code, formula, size, quantity, machine_notes').in('id', ids),
+    admin.from('production_queue').select('id, recipe_code, fragrance_code, formula, size, quantity, machine_notes').in('id', ids),
     admin.from('pumps').select('*'),
   ]);
   let client: any;
@@ -42,6 +42,10 @@ async function publishJobs(admin: any, ids: string[]): Promise<MqttResult[]> {
   }
   for (const j of jobs ?? []) {
     if (!client) break;
+    if (!isProductionRecipe(j.recipe_code)) {
+      results.push({ id: j.id, ok: false, error: 'Job lacks a valid production Recipe code (00011–99999)' });
+      continue;
+    }
     const plan = computePumpDispense({ formula: j.formula, size: j.size, pumps: pumps ?? [] });
     const rate = new Map((pumps ?? []).map((p: any) => [p.pump_id, Number(p.ml_per_second) || 0]));
     const pumpLines = plan.perPump.map((p) => {
@@ -56,6 +60,7 @@ async function publishJobs(admin: any, ids: string[]): Promise<MqttResult[]> {
     });
     // Logged for the dashboard; only `registers` goes to the machine.
     const logged: any = {
+      recipe_code: j.recipe_code,
       size: j.size,
       quantity: j.quantity,
       total_ml: plan.totalVolumeMl,
@@ -65,7 +70,7 @@ async function publishJobs(admin: any, ids: string[]): Promise<MqttResult[]> {
     };
     payloads.set(j.id, logged);
     try {
-      const registers = buildRegisterPayload(plan.perPump, Math.floor(Date.now() / 1000));
+      const registers = buildRegisterPayload(plan.perPump, Math.floor(Date.now() / 1000), j.recipe_code);
       logged.registers = registers;
       await new Promise<void>((res, rej) =>
         client.publish(MQTT_PUBLISH_TOPIC, JSON.stringify(registers), { qos: 1 }, (err?: Error) => (err ? rej(err) : res())),
@@ -89,7 +94,7 @@ async function publishJobs(admin: any, ids: string[]): Promise<MqttResult[]> {
       const j = (jobs ?? []).find((x: any) => x.id === r.id);
       return {
         job_id: r.id, fragrance_code: j?.fragrance_code ?? null, topic: MQTT_PUBLISH_TOPIC,
-        payload: payloads.get(r.id) ?? {}, ok: r.ok, error: r.error ?? null,
+        payload: payloads.get(r.id) ?? { recipe_code: j?.recipe_code ?? null }, ok: r.ok, error: r.error ?? null,
       };
     }));
   }

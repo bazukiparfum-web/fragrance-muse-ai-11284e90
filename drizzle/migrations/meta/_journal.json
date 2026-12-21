@@ -22,6 +22,13 @@
       "when": 1797247149378,
       "tag": "0002_queue_completion_formula_and_cap",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797838851610,
+      "tag": "0003_sequential_production_recipe_codes",
+      "breakpoints": true
     }
   ]
 }

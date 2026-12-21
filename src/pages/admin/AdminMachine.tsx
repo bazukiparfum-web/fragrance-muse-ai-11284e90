@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { confirmedPumps, slotKey } from '../../../supabase/functions/_shared/machineRegisters';
+import { confirmedPumps, extractRecipe, slotKey } from '../../../supabase/functions/_shared/machineRegisters';
 import { MQTT_PUBLISH_TOPIC, MQTT_SUBSCRIBE_TOPIC } from '../../../supabase/functions/_shared/mqttTopics';
 
 interface PumpLine { pump: string; note: string | null; ml: number; percentage?: number; seconds?: number | null }
@@ -33,7 +33,8 @@ const AdminMachine = () => {
     if (filter === 'sent' && !r.ok) return false;
     if (filter === 'failed' && r.ok) return false;
     const s = q.trim().toLowerCase();
-    return !s || `${r.job_id} ${r.fragrance_code}`.toLowerCase().includes(s);
+    const recipe = extractRecipe(r.payload) ?? '';
+    return !s || `${recipe} ${r.job_id} ${r.fragrance_code}`.toLowerCase().includes(s);
   }), [rows, filter, q]);
 
   return (
@@ -48,7 +49,7 @@ const AdminMachine = () => {
             {f[0].toUpperCase() + f.slice(1)}
           </Button>
         ))}
-        <Input className="max-w-xs" placeholder="Search job or fragrance code" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input className="max-w-xs" placeholder="Search recipe, job or fragrance code" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
 
       {rows === null ? (
@@ -59,6 +60,7 @@ const AdminMachine = () => {
         <div className="space-y-4">
           {shown.map((m) => {
             const isFeedback = m.topic === MQTT_SUBSCRIBE_TOPIC;
+            const recipe = extractRecipe(m.payload);
             const confirmed = isFeedback ? confirmedPumps(m.payload) : [];
             const sent = confirmed.length && m.job_id
               ? (rows ?? []).find((r) => r.job_id === m.job_id && r.topic !== MQTT_SUBSCRIBE_TOPIC && Array.isArray(r.payload?.pumps))
@@ -77,7 +79,9 @@ const AdminMachine = () => {
               <Card key={m.id} className="p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div>
-                    <p className="font-semibold">{m.fragrance_code ?? '—'}</p>
+                    <p className="font-semibold">
+                      {recipe ? `Recipe ${recipe}` : 'No Recipe'}{m.fragrance_code ? ` · ${m.fragrance_code}` : ''}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {isFeedback ? `From machine ${m.payload?.machine_id ?? m.payload?.slavename ?? ''} ·` : 'To machine ·'} Job {m.job_id?.slice(0, 8) ?? 'not matched'}{m.payload?.size ? ` · ${m.payload.size}` : ''}{m.payload?.quantity ? ` · qty ${m.payload.quantity}` : ''} · {new Date(m.created_at).toLocaleString()}
                     </p>
