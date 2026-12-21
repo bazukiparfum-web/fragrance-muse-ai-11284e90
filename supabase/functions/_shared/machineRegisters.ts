@@ -2,7 +2,7 @@
 // Pump slot NN is the pump's position (1–15); pNN_w = ml to dispense, pNN_r = read-back register.
 export const MACHINE_SERIAL_ID = '1130-4484-50CC-8EBE';
 export const SLAVE_ID = '12';
-export const SLAVE_NAME = 'perfume';
+export const SLAVE_NAME = 'perfume2';
 export const PUMP_SLOTS = 15;
 export const MIN_PRODUCTION_RECIPE = 11;
 export const MAX_PRODUCTION_RECIPE = 99999;

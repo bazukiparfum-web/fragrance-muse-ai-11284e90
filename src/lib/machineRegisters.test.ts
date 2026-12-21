@@ -20,7 +20,7 @@ describe('machine 15-pump register format', () => {
     expect(out).toHaveLength(1);
     const b = out[0];
     expect(b).toMatchObject({
-      SerialID: '1130-4484-50CC-8EBE', slaveID: '12', slavename: 'perfume', status: 'current',
+      SerialID: '1130-4484-50CC-8EBE', slaveID: '12', slavename: 'perfume2', status: 'current',
       timestamp: 1765961640, Recipe: '00017', p01_w: 3.15, p02_w: 1.98, p07_w: 3.87, p11_w: 21,
     });
     const pumpKeys = Object.keys(b).filter((k) => /^p\d{2}_[rw]$/.test(k));
@@ -57,7 +57,7 @@ describe('machine 15-pump register format', () => {
   it('reads Recipe and confirmed pumps from a success reply and distinguishes identical pump sets', () => {
     const sentA = { registers: buildRegisterPayload(plan, 0, '00011') };
     const sentB = { registers: buildRegisterPayload(plan, 1, '00012') };
-    const reply = { Recipe: '00011', p01_r: 'success', p02_r: 'success', p07_r: 'success', p11_r: 'success', slavename: 'perfume', writestatus: 'success' };
+    const reply = { Recipe: '00011', p01_r: 'success', p02_r: 'success', p07_r: 'success', p11_r: 'success', slavename: 'perfume2', writestatus: 'success' };
     expect(extractRecipe(reply)).toBe('00011');
     expect(extractRecipe(sentA)).toBe('00011');
     expect(extractRecipe(sentB)).toBe('00012');
