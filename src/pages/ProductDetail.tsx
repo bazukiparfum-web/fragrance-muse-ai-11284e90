@@ -13,6 +13,7 @@ import { ReviewsSection } from '@/components/ReviewsSection';
 import { JsonLd } from '@/components/JsonLd';
 import { useSEO } from '@/hooks/useSEO';
 import { cn } from '@/lib/utils';
+import { trackViewContent } from '@/lib/metaPixel';
 import { useCheckoutRedirect } from '@/hooks/useCheckoutRedirect';
 import CheckoutLoadingOverlay from '@/components/checkout/CheckoutLoadingOverlay';
 import CollectionAmbience from '@/components/library/CollectionAmbience';
@@ -117,6 +118,9 @@ export default function ProductDetail() {
         const firstAvail = p?.variants?.edges?.find((e) => e.node.availableForSale)?.node
           ?? p?.variants?.edges?.[0]?.node;
         setSelectedVariantId(firstAvail?.id ?? null);
+        if (p && firstAvail) {
+          trackViewContent({ variantId: firstAvail.id, title: p.title, amount: firstAvail.price.amount, currencyCode: firstAvail.price.currencyCode, quantity: 1 });
+        }
         setSelectedImage(0);
         setQuantity(1);
       })

@@ -117,7 +117,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop nav links */}
-          <nav className="hidden xl:flex items-center gap-4 absolute left-1/2 -translate-x-1/2">
+          <nav className="hidden xl:flex items-center gap-4 2xl:gap-6">
             {NAV_LINKS.map((link) => {
               const active = isActive(link.path);
               return (
@@ -200,7 +200,7 @@ const Header = () => {
             {/* CTA */}
             <Link
               to="/shop/quiz"
-              className="hidden xl:inline-flex items-center px-5 py-2 rounded-full text-[11px] uppercase font-semibold transition-all duration-200 ease-out hover:scale-[1.02]"
+              className="hidden 2xl:inline-flex items-center px-5 py-2 rounded-full text-[11px] uppercase font-semibold transition-all duration-200 ease-out hover:scale-[1.02]"
               style={{
                 background: GOLD,
                 color: '#0A0805',

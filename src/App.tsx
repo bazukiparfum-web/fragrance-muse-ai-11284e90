@@ -8,6 +8,7 @@ import { CartProvider } from "@/contexts/CartContext";
 import { QuizProvider } from "@/contexts/QuizContext";
 import { useCartSync } from "@/hooks/useCartSync";
 import ScrollToTop from "./components/ScrollToTop";
+import ConsentManager from "./components/consent/ConsentManager";
 
 // Entry routes stay eager so first paint never waits on a second request.
 import Index from "./pages/Index";
@@ -171,6 +172,7 @@ const AppInner = () => {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        <ConsentManager />
       </BrowserRouter>
       <Suspense fallback={null}>
         <BazukiCartDrawer />

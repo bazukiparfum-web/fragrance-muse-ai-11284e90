@@ -30,16 +30,24 @@ const Privacy = () => (
 
         <section>
           <h2 className="font-serif text-2xl font-semibold text-foreground mt-8 mb-3">3. Sharing</h2>
-          <p>We do not sell your personal data. We share information only with service providers necessary to operate our business — payment processors, shipping partners, and our backend infrastructure provider — under strict confidentiality.</p>
+          <p>We do not sell your personal data. We share information with service providers necessary to operate our business — payment processors, shipping partners, and our backend infrastructure provider — under strict confidentiality. Where advertising measurement is permitted (see below), we also share limited browsing and shopping activity with Meta.</p>
         </section>
 
         <section>
-          <h2 className="font-serif text-2xl font-semibold text-foreground mt-8 mb-3">4. Your Rights</h2>
+          <h2 className="font-serif text-2xl font-semibold text-foreground mt-8 mb-3">4. Cookies, Analytics and Advertising</h2>
+          <p><strong>Necessary.</strong> Our site keeps your cart, sign-in and checkout working, and our hosting provider sets one strictly necessary cookie. We count visits without identifying you.</p>
+          <p><strong>Analytics (Lovable).</strong> With your permission, we also measure clicks on the site so we can improve it.</p>
+          <p><strong>Advertising (Meta).</strong> With your permission, we use the Meta Pixel, which sets cookies and sends Meta the pages you view, the products you view or add to your cart, their price and currency, and when you start checkout. Meta uses this to measure the results of our Facebook and Instagram advertising, improve how our ads are delivered, and show our ads to people who visited our site. Orders are completed on our Shopify checkout, which may report completed purchases to Meta according to the privacy settings of that checkout.</p>
+          <p><strong>Your choice.</strong> In the European Economic Area, the United Kingdom, Switzerland and Canada, and wherever we cannot determine your location, analytics and advertising stay off until you accept them in our privacy choices banner. Elsewhere they are on unless you turn them off. If your browser sends a Global Privacy Control signal, we treat it as a refusal. You can change or withdraw your choice at any time using the <strong>Cookie settings</strong> link at the bottom of every page; a withdrawal applies immediately.</p>
+        </section>
+
+        <section>
+          <h2 className="font-serif text-2xl font-semibold text-foreground mt-8 mb-3">5. Your Rights</h2>
           <p>You may request access, correction, or deletion of your personal data at any time by emailing <a href="mailto:business@bazuki360aroma.com" className="text-luxury-gold hover:underline">business@bazuki360aroma.com</a>.</p>
         </section>
 
         <section>
-          <h2 className="font-serif text-2xl font-semibold text-foreground mt-8 mb-3">5. Contact</h2>
+          <h2 className="font-serif text-2xl font-semibold text-foreground mt-8 mb-3">6. Contact</h2>
           <p>Bazuki Perfumes, Ahmedabad, Gujarat, India · <a href="mailto:business@bazuki360aroma.com" className="text-luxury-gold hover:underline">business@bazuki360aroma.com</a></p>
         </section>
       </div>

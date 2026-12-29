@@ -15,9 +15,10 @@
 - [x] Verify all 16 products, 375/414/768px layouts, product details and real Shopify cart/checkout URL (no order placed).
 
 ## Car freshener advertising page
-- [ ] Compact shopping opening, verified pricing/colour cards, mobile cart bar and concise FAQs.
-- [ ] Test live catalog, colours, availability, cart updates and checkout hand-off.
+- [x] Compact shopping opening, verified pricing/colour cards, mobile cart bar and concise FAQs.
+- [x] Test live catalog, colours, availability, cart updates and checkout hand-off (no order placed).
 - [ ] Bundle offer — await exact offer. Free-delivery nudge omitted: owner confirmed no threshold.
 - [ ] Detailed product policies and customer proof — await confirmed facts and real content.
-- [ ] Regional consent banner (owner chose: ask in consent-required regions, ordinary measurement elsewhere) with advertising and analytics choices.
-- [ ] Meta tracking — connection linked; select pixel, install gated events, verify sends and Shopify purchase reporting.
+- [x] Regional consent banner (owner chose: ask in consent-required regions, ordinary measurement elsewhere) with advertising and analytics choices.
+- [x] Meta tracking — "Bazuki Perfumes" pixel installed with PageView, ViewContent, AddToCart, InitiateCheckout; sends tested.
+- [ ] Purchase reporting — owner to confirm Shopify's Facebook & Instagram channel uses the same pixel; catalogue ID match unverified.

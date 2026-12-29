@@ -10,6 +10,7 @@ import {
   updateShopifyCartLine,
   removeLineFromShopifyCart,
 } from '@/lib/shopify';
+import { trackAddToCart } from '@/lib/metaPixel';
 
 export interface CartItem {
   lineId: string | null;
@@ -105,6 +106,7 @@ export const useCartStore = create<CartStore>()(
               checkoutUrl: result.checkoutUrl,
               items: [{ ...item, lineId: result.lineId }],
             });
+            trackAddToCart({ variantId: item.variantId, title: item.product?.node?.title ?? "", amount: item.price.amount, currencyCode: item.price.currencyCode, quantity: item.quantity });
             return true;
           } else if (existingItem) {
             const newQuantity = existingItem.quantity + item.quantity;
@@ -120,7 +122,8 @@ export const useCartStore = create<CartStore>()(
                   i.lineId === existingItem.lineId ? { ...i, quantity: newQuantity } : i,
                 ),
               });
-              return true;
+              trackAddToCart({ variantId: item.variantId, title: item.product?.node?.title ?? "", amount: item.price.amount, currencyCode: item.price.currencyCode, quantity: item.quantity });
+            return true;
             }
             if (result.cartNotFound) clearCart();
             return false;
@@ -133,7 +136,8 @@ export const useCartStore = create<CartStore>()(
             if (result.success) {
               const currentItems = get().items;
               set({ items: [...currentItems, { ...item, lineId: result.lineId ?? null }] });
-              return true;
+              trackAddToCart({ variantId: item.variantId, title: item.product?.node?.title ?? "", amount: item.price.amount, currencyCode: item.price.currencyCode, quantity: item.quantity });
+            return true;
             }
             if (result.cartNotFound) clearCart();
             return false;

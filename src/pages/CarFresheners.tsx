@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import CarFreshenerCard from "@/components/car-fresheners/CarFreshenerCard";
 import { fetchCarFreshenerCatalog } from "@/lib/carFreshenerCatalog";
-import { SCENT_FILTERS, type ScentFilter } from "@/lib/carFreshenerShopping";
+import { SCENT_FILTERS, sizedImage, type ScentFilter } from "@/lib/carFreshenerShopping";
 import { useCartStore } from "@/stores/cartStore";
 import { useSEO } from "@/hooks/useSEO";
 import { JsonLd } from "@/components/JsonLd";
@@ -43,7 +43,7 @@ export default function CarFreshenersPage() {
       <section className="container mx-auto px-4 sm:px-6 py-6 md:py-12">
         <div className="grid grid-cols-[1.2fr_1fr] md:grid-cols-2 items-center gap-4 md:gap-12 max-w-5xl mx-auto">
           <div><p className="text-gold text-[10px] md:text-xs uppercase tracking-[0.18em] mb-3">A new scent for every drive</p><h1 className="font-cormorant text-3xl sm:text-4xl md:text-6xl leading-tight">Your car.<br />Your signature scent.</h1><p className="text-cream-muted text-sm md:text-lg mt-4">Choose a scent. Pick your bottle colour. Make it yours.</p>{cheapest && <p className="text-gold mt-4 text-base md:text-xl">From {money(Number(cheapest.variant.price.amount), cheapest.variant.price.currencyCode)}</p>}<Button asChild className="mt-5 min-h-11"><a href="#collection">Shop Now</a></Button></div>
-          <div className="aspect-square rounded-xl overflow-hidden border border-gold/15 bg-bz-secondary">{hero?.image && <img src={hero.image} alt={hero.name} width={600} height={600} fetchPriority="high" className="w-full h-full object-cover" />}</div>
+          <div className="aspect-square rounded-xl overflow-hidden border border-gold/15 bg-bz-secondary">{hero?.image && <img src={sizedImage(hero.image, 800)} alt={hero.name} width={600} height={600} {...{ fetchpriority: "high" }} className="w-full h-full object-cover" />}</div>
         </div>
       </section>
       <section aria-label="Shopping essentials" className="border-y border-gold/15 bg-bz-secondary"><div className="container mx-auto px-4 sm:px-6 grid grid-cols-3 gap-3 py-5 text-center text-xs sm:text-sm">{[{ Icon: Palette, label: "Choose your colour" }, { Icon: ShoppingBag, label: "Mix your scents" }, { Icon: Tag, label: "Live Shopify prices" }].map(({ Icon, label }) => <div key={label} className="flex flex-col sm:flex-row items-center justify-center gap-2"><Icon className="w-4 h-4 text-gold" aria-hidden /><span>{label}</span></div>)}</div></section>

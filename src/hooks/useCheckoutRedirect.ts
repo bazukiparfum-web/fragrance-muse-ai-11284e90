@@ -1,4 +1,6 @@
 import { useCallback, useRef, useState } from "react";
+import { useCartStore } from "@/stores/cartStore";
+import { trackInitiateCheckout } from "@/lib/metaPixel";
 
 export type CheckoutStatus = "idle" | "launching" | "error";
 
@@ -68,6 +70,17 @@ export function useCheckoutRedirect() {
         setError("Your browser blocked the checkout tab.");
         return false;
       }
+
+      // Checkout opened: report the start of checkout, never a purchase.
+      trackInitiateCheckout(
+        useCartStore.getState().items.map((item) => ({
+          variantId: item.variantId,
+          title: item.product?.node?.title ?? "",
+          amount: item.price.amount,
+          currencyCode: item.price.currencyCode,
+          quantity: item.quantity,
+        })),
+      );
 
       const t = window.setTimeout(() => setStatus("idle"), 300);
       timers.current.push(t);

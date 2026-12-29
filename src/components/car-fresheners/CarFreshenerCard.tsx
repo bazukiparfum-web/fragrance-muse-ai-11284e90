@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Loader2, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/stores/cartStore";
-import { calculateSavings } from "@/lib/carFreshenerShopping";
+import { calculateSavings, sizedImage } from "@/lib/carFreshenerShopping";
 import type { CarFreshenerListItem } from "@/lib/carFreshenerCatalog";
 
 export default function CarFreshenerCard({ item }: { item: CarFreshenerListItem }) {
@@ -33,7 +33,7 @@ export default function CarFreshenerCard({ item }: { item: CarFreshenerListItem 
   return <article aria-label={item.name} className="min-w-0 flex flex-col overflow-hidden rounded-xl border border-gold/15 bg-bz-secondary">
     <Link to={detailHref} aria-label={`View ${title} car perfume`} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
       <div className="relative aspect-square bg-bz-secondary">
-        {item.image ? <img src={item.image} alt={item.name} width={600} height={600} loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-sm text-cream-muted">Photo coming soon</span>}
+        {item.image ? <img src={sizedImage(item.image, 600)} alt={item.name} width={600} height={600} loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-sm text-cream-muted">Photo coming soon</span>}
         {savings !== null && <span className="absolute left-2 top-2 rounded bg-bz-primary px-2 py-1 text-xs text-gold">{savings}% off</span>}
       </div>
     </Link>

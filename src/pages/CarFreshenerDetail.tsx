@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -30,8 +30,6 @@ import {
 } from "@/components/ui/tooltip";
 import CarFreshenerCard from "@/components/car-fresheners/CarFreshenerCard";
 import CarFreshenerGallery from "@/components/car-fresheners/CarFreshenerGallery";
-import PurityPromiseStrip from "@/components/car-fresheners/PurityPromiseStrip";
-import StandOutFeatures from "@/components/car-fresheners/StandOutFeatures";
 import {
   getCarFreshenerByHandle,
   fetchCarFreshenerCatalog,
@@ -42,60 +40,33 @@ import { useSEO } from "@/hooks/useSEO";
 import { JsonLd } from "@/components/JsonLd";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { cn } from "@/lib/utils";
+import { trackViewContent } from "@/lib/metaPixel";
+import { calculateSavings } from "@/lib/carFreshenerShopping";
 
+// Only facts stated in the Shopify product descriptions.
 const USE_STEPS = [
-  {
-    step: "01",
-    title: "Unwrap",
-    copy: "Slide the bottle out of its box. Handle by the cord to keep the glass clean.",
-  },
-  {
-    step: "02",
-    title: "Hang from your mirror",
-    copy: "Loop the cord over your rear-view mirror. It sits flush, no rattle.",
-  },
-  {
-    step: "03",
-    title: "Refresh in ~45 days",
-    copy: "Swap for a new bottle every 30–45 days to keep the scent vivid.",
-  },
-];
-
-const SAFETY = [
-  "IFRA-compliant fragrance oils — the same standards used in fine perfumery.",
-  "Alcohol-free, low-VOC formulation.",
-  "Recyclable card and cord. No plastic in packaging.",
+  { step: "01", title: "Unpack", copy: "Take your car perfume out of its packaging." },
+  { step: "02", title: "Hang", copy: "Hang it in your car using the easy hanging design." },
+  { step: "03", title: "Replace", copy: "Each bottle lasts up to 60 days. Reorder your favourite when the scent fades." },
 ];
 
 const BENEFITS = [
-  "Pure fragrance-oil formula",
-  "30–45 days of scent",
-  "Leak-proof glass · hand-finished cord",
+  "Made with natural essential oils",
+  "Lasts up to 60 days",
+  "Leakproof, easy hanging design",
 ];
 
 const TRUST_BADGES = [
-  { Icon: Truck, label: "Pan-India delivery" },
+  { Icon: Truck, label: "Delivery across India" },
   { Icon: Wallet, label: "COD available" },
-  { Icon: ShieldCheck, label: "Secure payment" },
+  { Icon: ShieldCheck, label: "Secure checkout" },
 ];
 
 const FAQS = [
-  {
-    q: "How long does it last?",
-    a: "Between 30 and 45 days depending on climate, ventilation and cabin exposure to sun.",
-  },
-  {
-    q: "Can I reorder the same scent?",
-    a: "Yes — each freshener is single-use, but reordering the same fragrance is one click.",
-  },
-  {
-    q: "Is the fragrance safe?",
-    a: "Every scent is IFRA-compliant, alcohol-free and skin-friendly on brief contact.",
-  },
-  {
-    q: "Do you do bulk / gifting?",
-    a: "Yes — custom-branded fresheners in your signature scent, from 250 units. See our B2B page.",
-  },
+  { q: "How long does it last?", a: "Each car perfume lasts up to 60 days." },
+  { q: "Can I choose the bottle colour?", a: "Yes. Pick Black or White above before adding to your cart. A colour marked Sold out is currently unavailable." },
+  { q: "How much is shipping?", a: "Shipping is calculated at checkout from your delivery address. Check the final total before you place your order." },
+  { q: "Do you take bulk or gifting orders?", a: "Yes. Send us an enquiry through our business page and our team will get back to you." },
 ];
 
 function formatPrice(amount: number, currency: string) {
@@ -116,6 +87,8 @@ export default function CarFreshenerDetail() {
   const variant = item?.shopify?.node.variants.edges.find((e) => e.node.id === selectedVariantId)?.node
     ?? item?.shopify?.node.variants.edges.find((e) => e.node.id === item.variantId)?.node;
   const price = variant ? Number(variant.price.amount) : item?.price ?? 0;
+  const compareAt = variant?.compareAtPrice && variant.compareAtPrice.currencyCode === variant.price.currencyCode ? Number(variant.compareAtPrice.amount) : undefined;
+  const savings = calculateSavings(price, compareAt);
   const [status, setStatus] = useState<"idle" | "adding" | "added" | "error">(
     "idle",
   );
@@ -129,9 +102,17 @@ export default function CarFreshenerDetail() {
       ? `${item.name} — Hanging Car Perfume | Bazuki`
       : "Hanging Car Perfume | Bazuki",
     description: item
-      ? `${item.name}: ${item.tagline} Luxury hanging car freshener by Bazuki — IFRA-safe, 30–45 days.`
+      ? `${item.name}: ${item.tagline} Hanging car perfume by Bazuki. Choose a Black or White bottle.`
       : "Luxury hanging car fresheners by Bazuki.",
   });
+
+  const viewedVariant = item?.shopify?.node.variants.edges.find((e) => e.node.id === item.variantId)?.node;
+  useEffect(() => {
+    if (!item || !viewedVariant) return;
+    trackViewContent({ variantId: viewedVariant.id, title: item.name, amount: viewedVariant.price.amount, currencyCode: viewedVariant.price.currencyCode, quantity: 1 });
+    // One view per product, not per colour change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item?.handle]);
 
   const canBuy = !!(item?.shopify && variant?.availableForSale);
 
@@ -293,9 +274,11 @@ export default function CarFreshenerDetail() {
                         <span className="font-cormorant text-3xl text-cream">
                           {formatPrice(price, item.currency)}
                         </span>
-                        <span className="text-cream-muted text-sm">
-                          · ~45 days
-                        </span>
+                        {savings !== null && (
+                          <span className="text-cream-muted text-sm">
+                            <span className="sr-only">MRP </span><s>{formatPrice(compareAt!, item.currency)}</s> · {savings}% off
+                          </span>
+                        )}
                       </div>
                       <p className="text-cream-muted text-xs mt-1">
                         Tax included · Shipping calculated at checkout
@@ -415,9 +398,6 @@ export default function CarFreshenerDetail() {
                           <Zap className="h-4 w-4 text-gold" />
                           Buy it now
                         </span>
-                        <span className="mt-0.5 block text-[11px] text-cream-muted">
-                          10% off on prepaid orders
-                        </span>
                       </button>
                     )}
 
@@ -496,35 +476,6 @@ export default function CarFreshenerDetail() {
                 </div>
               </div>
             </section>
-
-            {/* Safety / what's inside */}
-            <section className="py-14 md:py-16 border-b border-gold/10">
-              <div className="container mx-auto px-6 max-w-3xl">
-                <h2 className="font-cormorant text-3xl md:text-4xl text-cream mb-6 text-center">
-                  What's inside
-                </h2>
-                <ul className="space-y-3">
-                  {SAFETY.map((line) => (
-                    <li
-                      key={line}
-                      className="flex items-start gap-3 text-cream-muted"
-                    >
-                      <Check className="h-4 w-4 text-gold shrink-0 mt-1" />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-
-            {/* Our promise */}
-            <PurityPromiseStrip />
-
-            {/* What makes Bazuki different */}
-            <StandOutFeatures
-              images={item.images}
-              accentHsl={item.accentHsl}
-            />
 
             {/* FAQ */}
             <section className="py-16 md:py-20 border-b border-gold/10">

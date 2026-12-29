@@ -18,3 +18,9 @@ export function getVerifiedFamilies(description: string, tags: string[] = []): S
     new RegExp(`(?:scent family|fragrance family|scent type)\\s*[:–-]\\s*${family}\\b`, "i").test(description)
   ));
 }
+
+/** Ask Shopify's image CDN for a size that fits the slot instead of the full-size original. */
+export function sizedImage(url: string, width: number) {
+  if (!url || !url.includes("cdn.shopify.com")) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
+}

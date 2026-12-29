@@ -92,7 +92,7 @@ export const STOREFRONT_QUERY = `
                   currencyCode
                 }
                 compareAtPrice { amount currencyCode }
-            availableForSale
+                availableForSale
                 selectedOptions {
                   name
                   value
