@@ -22,3 +22,9 @@
 - [x] Regional consent banner (owner chose: ask in consent-required regions, ordinary measurement elsewhere) with advertising and analytics choices.
 - [x] Meta tracking — "Bazuki Perfumes" pixel installed with PageView, ViewContent, AddToCart, InitiateCheckout; sends tested.
 - [ ] Purchase reporting — owner to confirm Shopify's Facebook & Instagram channel uses the same pixel; catalogue ID match unverified.
+
+## Pause until UPI is live
+- [x] Single switch `PRE_UPI_MODE` in `src/config/storeMode.ts`; notice strip on car and room freshener pages.
+- [x] Cart: fresheners can be added, checkout replaced by "Notify me when UPI is live"; no COD wording.
+- [x] Sign-ups saved to a separate list with owner email, shown in admin Waitlist tab; Meta Lead event.
+- [ ] When UPI is live: set `PRE_UPI_MODE = false`, run one test order, message the notify list.

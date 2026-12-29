@@ -15,6 +15,10 @@ describe("Meta shopping event values", () => {
     expect(params).toMatchObject({ value: 797, currency: "INR", num_items: 3, content_ids: ["1", "2"], content_type: "product" });
     expect(params?.contents).toEqual([{ id: "1", quantity: 2, item_price: 299 }, { id: "2", quantity: 1, item_price: 199 }]);
   });
+  it("values a Notify me lead by the cart it came from, in INR", () => {
+    const params = buildCommerceParams([{ variantId: "gid://shopify/ProductVariant/9", title: "Oud", amount: "199.0", currencyCode: "INR", quantity: 3 }]);
+    expect(params).toMatchObject({ value: 597, currency: "INR", content_ids: ["9"] });
+  });
   it("sends nothing when there is no priced item", () => {
     expect(buildCommerceParams([])).toBeNull();
     expect(buildCommerceParams([{ variantId: "x", title: "x", amount: "abc", currencyCode: "INR", quantity: 1 }])).toBeNull();

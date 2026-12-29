@@ -12,12 +12,14 @@ import { useCartStore } from "@/stores/cartStore";
 import { useSEO } from "@/hooks/useSEO";
 import { JsonLd } from "@/components/JsonLd";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
+import PreUpiNotice from "@/components/store/PreUpiNotice";
+import { PRE_UPI_MODE } from "@/config/storeMode";
 
 const FAQS = [
   { q: "Can I choose a Black or White bottle?", a: "Yes. Select a bottle colour on the product card before adding it to your cart. Unavailable colours are marked Sold out. Your selected colour is shown in the cart." },
-  { q: "How much does shipping cost?", a: "Shipping is calculated at Shopify checkout using your delivery address. Check the final total before placing your order." },
-  { q: "Can I order different scents together?", a: "Yes. Add each scent and bottle colour to the same cart. You can change quantities or remove items before checkout." },
-  { q: "Where can I check product details?", a: "Open a product to see its Shopify description and available photos. For bottle specifications, care instructions or help choosing, contact us before ordering." },
+  { q: "How much does shipping cost?", a: PRE_UPI_MODE ? "Checkout is not open yet. Once UPI and Card payments are live, shipping will be calculated at checkout from your delivery address." : "Shipping is calculated at Shopify checkout using your delivery address. Check the final total before placing your order." },
+  PRE_UPI_MODE ? { q: "Can I order right now?", a: "Not yet. UPI and Card payments are opening soon, and we do not take COD orders. You can add scents and bottle colours to your cart, then tap Notify me when UPI is live and we will message you first." } : { q: "Can I order different scents together?", a: "Yes. Add each scent and bottle colour to the same cart. You can change quantities or remove items before checkout." },
+  { q: "Where can I check product details?", a: "Open a product to see its Shopify description and available photos. For bottle specifications, care instructions or help choosing, contact us." },
 ];
 
 export default function CarFreshenersPage() {
@@ -36,10 +38,11 @@ export default function CarFreshenersPage() {
   const openDrawer = useCartStore((s) => s.openDrawer);
   const count = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const total = cartItems.reduce((sum, item) => sum + Number(item.price.amount) * item.quantity, 0);
-  useSEO({ title: "Hanging Car Perfumes & Fresheners | Bazuki", description: "Shop Bazuki hanging car perfumes. Choose your scent and Black or White bottle, compare live prices, and order securely with Shopify.", image: hero?.image });
+  useSEO({ title: "Hanging Car Perfumes & Fresheners | Bazuki", description: "Shop Bazuki hanging car perfumes. Choose your scent and Black or White bottle, and compare live prices.", image: hero?.image });
   return <div className="min-h-screen bg-bz-primary text-cream">
     <Header /><JsonLd id="breadcrumbs-car-fresheners" data={buildBreadcrumbs([{ name: "Home", path: "/" }, { name: "Car Fresheners", path: "/shop/car-fresheners" }])} />
     <main className="pt-20 md:pt-28 pb-24">
+      <PreUpiNotice />
       <section className="container mx-auto px-4 sm:px-6 py-6 md:py-12">
         <div className="grid grid-cols-[1.2fr_1fr] md:grid-cols-2 items-center gap-4 md:gap-12 max-w-5xl mx-auto">
           <div><p className="text-gold text-[10px] md:text-xs uppercase tracking-[0.18em] mb-3">A new scent for every drive</p><h1 className="font-cormorant text-3xl sm:text-4xl md:text-6xl leading-tight">Your car.<br />Your signature scent.</h1><p className="text-cream-muted text-sm md:text-lg mt-4">Choose a scent. Pick your bottle colour. Make it yours.</p>{cheapest && <p className="text-gold mt-4 text-base md:text-xl">From {money(Number(cheapest.variant.price.amount), cheapest.variant.price.currencyCode)}</p>}<Button asChild className="mt-5 min-h-11"><a href="#collection">Shop Now</a></Button></div>

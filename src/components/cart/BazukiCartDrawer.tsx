@@ -10,6 +10,9 @@ import WhatsAppCaptureField, {
   WhatsAppValue,
 } from "@/components/checkout/WhatsAppCaptureField";
 import { supabase } from "@/integrations/supabase/client";
+import { pausedLines } from "@/lib/checkoutPause";
+import { PRE_UPI_NOTICE } from "@/config/storeMode";
+import { useNotifyStore } from "@/stores/notifyStore";
 
 const GOLD = "#C9A84C";
 
@@ -58,8 +61,14 @@ export default function BazukiCartDrawer() {
   }, [isDrawerOpen, syncCart]);
 
   const waValid = isValidWhatsApp(wa);
+  const paused = pausedLines(items);
+  const checkoutPaused = paused.length > 0;
+  const hasOtherProducts = checkoutPaused && paused.length < items.length;
+  const openNotify = useNotifyStore((s) => s.openNotify);
 
   const doCheckoutLaunch = () => {
+    // Checkout stays closed while the cart holds a car or room freshener.
+    if (checkoutPaused) return;
     const url = getCheckoutUrl();
     // Fire-and-forget opt-in save — must NOT be awaited, or the browser drops
     // the user gesture and blocks the checkout window.
@@ -80,7 +89,7 @@ export default function BazukiCartDrawer() {
   };
 
   const handleCheckout = () => {
-    if (!waValid) return;
+    if (checkoutPaused || !waValid) return;
     doCheckoutLaunch();
   };
 
@@ -247,9 +256,18 @@ export default function BazukiCartDrawer() {
                 Shipping &amp; taxes calculated at checkout
               </p>
 
-              <WhatsAppCaptureField value={wa} onChange={setWa} disabled={isLaunching} compact />
+              {checkoutPaused && (
+                <div role="note" className="rounded-md px-3 py-2 text-[12px] leading-relaxed text-cream" style={{ border: "1px solid rgba(201,168,76,0.3)", backgroundColor: "rgba(201,168,76,0.06)" }}>
+                  <p>{PRE_UPI_NOTICE}</p>
+                  {hasOtherProducts && (
+                    <p className="mt-1 text-cream-muted">Remove the car and room fresheners to check out the rest of your cart now.</p>
+                  )}
+                </div>
+              )}
 
-              {isError && (
+              {!checkoutPaused && <WhatsAppCaptureField value={wa} onChange={setWa} disabled={isLaunching} compact />}
+
+              {!checkoutPaused && isError && (
                 <div
                   className="flex items-start gap-2 rounded-md px-3 py-2"
                   style={{
@@ -285,6 +303,15 @@ export default function BazukiCartDrawer() {
               )}
 
 
+              {checkoutPaused ? (
+                <button
+                  onClick={openNotify}
+                  className="w-full h-[52px] rounded-full text-[12px] font-medium uppercase tracking-[0.14em] transition-opacity hover:opacity-90 flex items-center justify-center"
+                  style={{ backgroundColor: GOLD, color: "#000" }}
+                >
+                  Notify me when UPI is live
+                </button>
+              ) : (
               <button
                 onClick={handleCheckout}
                 disabled={items.length === 0 || isLoading || isSyncing || isLaunching || !waValid}
@@ -295,9 +322,10 @@ export default function BazukiCartDrawer() {
                 {isLoading || isSyncing || isLaunching ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  "Secure Checkout · UPI · Cards · COD"
+                  "Secure Checkout"
                 )}
               </button>
+              )}
 
               <button
                 onClick={closeDrawer}

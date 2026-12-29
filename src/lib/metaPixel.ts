@@ -109,3 +109,7 @@ export function trackInitiateCheckout(lines: TrackedLine[]) {
   const params = buildCommerceParams(lines);
   if (params) track("InitiateCheckout", params);
 }
+/** A "Notify me" sign-up; carries the cart's products when there are any. */
+export function trackLead(lines: TrackedLine[]) {
+  track("Lead", buildCommerceParams(lines) ?? undefined);
+}

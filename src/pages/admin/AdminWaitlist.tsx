@@ -9,6 +9,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Download, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useSearchParams } from 'react-router-dom';
+import UpiNotifyList from '@/components/admin/UpiNotifyList';
 
 interface VariantStats {
   assigned: number;
@@ -141,7 +144,7 @@ interface Row {
 
 const PAGE_SIZE = 50;
 
-export default function AdminWaitlist() {
+function LaunchWaitlist() {
   const [rows, setRows] = useState<Row[]>([]);
   const [count, setCount] = useState(0);
   const [utmSources, setUtmSources] = useState<string[]>([]);
@@ -377,5 +380,37 @@ export default function AdminWaitlist() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function AdminWaitlist() {
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'upi' ? 'upi' : 'launch';
+  return (
+    <Tabs
+      value={tab}
+      onValueChange={(value) => setParams((previous) => {
+        const next = new URLSearchParams(previous);
+        if (value === 'upi') next.set('tab', 'upi'); else next.delete('tab');
+        return next;
+      })}
+    >
+      <div className="px-6 pt-6 max-w-7xl mx-auto">
+        <TabsList>
+          <TabsTrigger value="launch">Launch waitlist</TabsTrigger>
+          <TabsTrigger value="upi">UPI notify list</TabsTrigger>
+        </TabsList>
+      </div>
+      <TabsContent value="launch" className="mt-0"><LaunchWaitlist /></TabsContent>
+      <TabsContent value="upi" className="mt-0">
+        <div className="p-6 max-w-7xl mx-auto space-y-6">
+          <div>
+            <h1 className="text-2xl font-semibold text-foreground">UPI Notify List</h1>
+            <p className="text-sm text-muted-foreground">People who asked to be told when UPI and Card payments open.</p>
+          </div>
+          <UpiNotifyList />
+        </div>
+      </TabsContent>
+    </Tabs>
   );
 }

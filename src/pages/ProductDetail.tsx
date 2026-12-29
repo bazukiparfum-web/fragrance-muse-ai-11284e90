@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isCheckoutPaused } from "@/lib/checkoutPause";
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -234,6 +235,12 @@ export default function ProductDetail() {
       attributes: buildEngravingAttrs(),
     });
     if (ok) {
+      // Checkout stays closed while the cart holds a car or room freshener.
+      if (isCheckoutPaused(useCartStore.getState().items)) {
+        setBuyStatus('idle');
+        useCartStore.getState().openDrawer();
+        return;
+      }
       const url = useCartStore.getState().checkoutUrl;
       if (url) {
         launchCheckout(url, () => { void handleBuyNow(); });

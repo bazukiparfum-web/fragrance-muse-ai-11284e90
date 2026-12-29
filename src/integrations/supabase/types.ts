@@ -1564,6 +1564,37 @@ export type Database = {
         }
         Relationships: []
       }
+      upi_notify_requests: {
+        Row: {
+          cart_items: NonNullable<Json>
+          created_at: string
+          email: string | null
+          id: string
+          phone: string | null
+          source_path: string | null
+          utm_source: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cart_items?: NonNullable<Json>
+          created_at?: string
+          email?: string | null
+          id?: string
+          phone?: string | null
+          source_path?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          cart_items?: NonNullable<Json>
+          created_at?: string
+          email?: string | null
+          id?: string
+          phone?: string | null
+          source_path?: string | null
+          utm_source?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string | null

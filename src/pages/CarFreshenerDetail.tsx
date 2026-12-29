@@ -7,8 +7,6 @@ import {
   ShoppingBag,
   ArrowLeft,
   Truck,
-  Wallet,
-  ShieldCheck,
   Minus,
   Plus,
   Zap,
@@ -29,6 +27,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import CarFreshenerCard from "@/components/car-fresheners/CarFreshenerCard";
+import PreUpiNotice from "@/components/store/PreUpiNotice";
+import { PRE_UPI_MODE } from "@/config/storeMode";
 import CarFreshenerGallery from "@/components/car-fresheners/CarFreshenerGallery";
 import {
   getCarFreshenerByHandle,
@@ -58,14 +58,12 @@ const BENEFITS = [
 
 const TRUST_BADGES = [
   { Icon: Truck, label: "Delivery across India" },
-  { Icon: Wallet, label: "COD available" },
-  { Icon: ShieldCheck, label: "Secure checkout" },
 ];
 
 const FAQS = [
   { q: "How long does it last?", a: "Each car perfume lasts up to 60 days." },
   { q: "Can I choose the bottle colour?", a: "Yes. Pick Black or White above before adding to your cart. A colour marked Sold out is currently unavailable." },
-  { q: "How much is shipping?", a: "Shipping is calculated at checkout from your delivery address. Check the final total before you place your order." },
+  { q: "How much is shipping?", a: PRE_UPI_MODE ? "Checkout is not open yet. Once UPI and Card payments are live, shipping will be calculated at checkout from your delivery address. We do not take COD orders." : "Shipping is calculated at checkout from your delivery address. Check the final total before you place your order." },
   { q: "Do you take bulk or gifting orders?", a: "Yes. Send us an enquiry through our business page and our team will get back to you." },
 ];
 
@@ -176,6 +174,7 @@ export default function CarFreshenerDetail() {
       <Header />
 
       <main className="pt-16 pb-24 md:pb-16">
+        <PreUpiNotice className="mt-4 md:mt-8" />
         {loading ? (
           <div className="container mx-auto px-6 py-24 text-center">
             <Loader2 className="mx-auto h-6 w-6 animate-spin text-gold" />

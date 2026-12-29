@@ -107,3 +107,9 @@ verify_jwt = false
 
 [functions.machine-feedback]
 verify_jwt = false
+
+[functions.upi-notify]
+verify_jwt = false
+
+[functions.admin-list-upi-notify]
+verify_jwt = false

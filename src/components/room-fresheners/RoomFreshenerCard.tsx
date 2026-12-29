@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PRE_UPI_MODE } from "@/config/storeMode";
 import { Link } from "react-router-dom";
 import { Loader2, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ export default function RoomFreshenerCard({ product, detailed = false }: { produ
           {!variant?.availableForSale ? "Sold out" : status === "adding" ? "Adding…" : status === "error" ? "Retry add to cart" : "Add to cart"}
         </Button>
         {status === "error" && <p role="alert" className="text-sm text-cream-muted mt-2">Could not add this item. Please try again.</p>}
-        {detailed && <p className="text-xs text-cream-muted mt-4">Shipping calculated at checkout.</p>}
+        {detailed && <p className="text-xs text-cream-muted mt-4">{PRE_UPI_MODE ? "Checkout opens when UPI and Card payments are live." : "Shipping calculated at checkout."}</p>}
       </div>
     </div>
   </article>;

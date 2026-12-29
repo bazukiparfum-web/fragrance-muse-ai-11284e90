@@ -9,6 +9,7 @@ import { QuizProvider } from "@/contexts/QuizContext";
 import { useCartSync } from "@/hooks/useCartSync";
 import ScrollToTop from "./components/ScrollToTop";
 import ConsentManager from "./components/consent/ConsentManager";
+import NotifyMeDialog from "./components/store/NotifyMeDialog";
 
 // Entry routes stay eager so first paint never waits on a second request.
 import Index from "./pages/Index";
@@ -173,6 +174,7 @@ const AppInner = () => {
           </Routes>
         </Suspense>
         <ConsentManager />
+        <NotifyMeDialog />
       </BrowserRouter>
       <Suspense fallback={null}>
         <BazukiCartDrawer />

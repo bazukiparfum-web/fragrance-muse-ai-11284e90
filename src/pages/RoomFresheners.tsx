@@ -7,6 +7,7 @@ import { fetchRoomFresheners } from "@/lib/roomFresheners";
 import { useSEO } from "@/hooks/useSEO";
 import { JsonLd } from "@/components/JsonLd";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
+import PreUpiNotice from "@/components/store/PreUpiNotice";
 
 export default function RoomFresheners() {
   const { data: products = [], isLoading, isError, refetch } = useQuery({ queryKey: ["room-fresheners"], queryFn: fetchRoomFresheners });
@@ -15,6 +16,7 @@ export default function RoomFresheners() {
     <Header />
     <JsonLd id="room-freshener-breadcrumbs" data={buildBreadcrumbs([{ name: "Home", path: "/" }, { name: "Room Fresheners", path: "/shop/room-fresheners" }])} />
     <main className="pt-20 md:pt-28 pb-16">
+      <PreUpiNotice />
       <section className="container mx-auto px-4 sm:px-6 pt-8 pb-10 md:py-14 text-center border-b border-gold/15">
         <p className="text-gold text-xs uppercase tracking-[0.25em] mb-4">Fragrance for your space</p>
         <h1 className="font-cormorant text-4xl md:text-6xl leading-tight">Room Fresheners</h1>
