@@ -1,184 +1,55 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { Loader2, Check, ShoppingBag } from "lucide-react";
+import { Loader2, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useCartStore } from "@/stores/cartStore";
-import { cn } from "@/lib/utils";
+import { calculateSavings } from "@/lib/carFreshenerShopping";
 import type { CarFreshenerListItem } from "@/lib/carFreshenerCatalog";
 
-interface Props {
-  item: CarFreshenerListItem;
-}
-
-export default function CarFreshenerCard({ item }: Props) {
-  const accent = `hsl(${item.accentHsl})`;
-  const accentSoft = `hsl(${item.accentHsl} / 0.14)`;
-  const accentBorder = `hsl(${item.accentHsl} / 0.45)`;
-
+export default function CarFreshenerCard({ item }: { item: CarFreshenerListItem }) {
   const addItem = useCartStore((s) => s.addItem);
   const openDrawer = useCartStore((s) => s.openDrawer);
-  const [status, setStatus] = useState<"idle" | "adding" | "added" | "error">(
-    "idle",
-  );
-
-  const variant = item.shopify?.node.variants.edges.find((e) => e.node.id === item.variantId)?.node;
+  const isLoading = useCartStore((s) => s.isLoading);
+  const [status, setStatus] = useState<"idle" | "adding" | "error">("idle");
+  const [selectedId, setSelectedId] = useState<string>();
+  const variants = item.shopify?.node.variants.edges.map(({ node }) => node) ?? [];
+  const variant = variants.find((v) => v.id === selectedId) ?? variants.find((v) => v.id === item.variantId) ?? variants[0];
   const canBuy = !!variant?.availableForSale;
+  const price = Number(variant?.price.amount ?? item.price);
+  const compareAt = variant?.compareAtPrice?.currencyCode === variant?.price.currencyCode ? Number(variant.compareAtPrice.amount) : undefined;
+  const savings = calculateSavings(price, compareAt);
+  const title = item.name.replace(/^Bazuki\s+/i, "").replace(/\s+Car (?:Perfume|Freshener)$/i, "");
   const detailHref = `/shop/car-fresheners/${item.handle}`;
-
-  const handleAdd = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!canBuy || !item.shopify || !item.variantId || status === "adding") return;
+  const money = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: variant?.price.currencyCode ?? item.currency, maximumFractionDigits: 0 }).format(amount);
+  const handleAdd = async () => {
+    if (!canBuy || !item.shopify || !variant || status === "adding") return;
     setStatus("adding");
-    const ok = await addItem({
-      product: item.shopify,
-      variantId: item.variantId,
-      variantTitle: variant?.title ?? "Default",
-      price: {
-        amount: String(item.price),
-        currencyCode: item.currency,
-      },
-      quantity: 1,
-      selectedOptions: variant?.selectedOptions ?? [],
-    });
-    if (ok) {
-      setStatus("added");
-      openDrawer();
-      setTimeout(() => setStatus("idle"), 1500);
-    } else {
-      setStatus("error");
-      setTimeout(() => setStatus("idle"), 2000);
-    }
+    try {
+      const ok = await addItem({ product: item.shopify, variantId: variant.id, variantTitle: variant.title, price: variant.price, quantity: 1, selectedOptions: variant.selectedOptions ?? [] });
+      setStatus(ok ? "idle" : "error");
+      if (ok) openDrawer();
+    } catch { setStatus("error"); }
   };
-
-  return (
-    <article
-      className="group relative flex flex-col rounded-xl border border-gold/15 bg-bz-card transition-all duration-300 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
-      style={{ ["--card-accent" as any]: accent }}
-      onMouseEnter={(e) => {
-        (e.currentTarget as HTMLElement).style.borderColor = accentBorder;
-      }}
-      onMouseLeave={(e) => {
-        (e.currentTarget as HTMLElement).style.borderColor = "";
-      }}
-    >
-      <Link to={detailHref} className="block">
-        {/* Image stage */}
-        <div className="relative aspect-square w-full overflow-hidden rounded-t-xl bg-bz-secondary">
-          <img
-            src={item.image}
-            alt={`${item.name} hanging car freshener`}
-            width={1024}
-            height={1024}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
-          />
-          <span
-            className="pointer-events-none absolute left-2 top-2 h-4 w-4 border-l border-t border-gold/50"
-            aria-hidden
-          />
-          <span
-            className="pointer-events-none absolute right-2 top-2 h-4 w-4 border-r border-t border-gold/50"
-            aria-hidden
-          />
-          <span
-            className="pointer-events-none absolute bottom-2 left-2 h-4 w-4 border-b border-l border-gold/50"
-            aria-hidden
-          />
-          <span
-            className="pointer-events-none absolute bottom-2 right-2 h-4 w-4 border-b border-r border-gold/50"
-            aria-hidden
-          />
-        </div>
-      </Link>
-
-      {/* Body */}
-      <div className="flex flex-1 flex-col p-5">
-        <Link to={detailHref} className="block">
-          <h3 className="font-cormorant text-2xl text-cream leading-tight hover:text-gold transition-colors">
-            {item.name}
-          </h3>
-          <p className="mt-1 text-sm text-cream-muted line-clamp-2">
-            {item.tagline}
-          </p>
-        </Link>
-
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {item.notes.map((n) => (
-            <span
-              key={n}
-              className="rounded-full px-2.5 py-1 text-[11px] tracking-wide"
-              style={{
-                backgroundColor: accentSoft,
-                color: "hsl(var(--bz-cream))",
-              }}
-            >
-              {n}
-            </span>
-          ))}
-        </div>
-
-        <div className="mt-5 flex items-center justify-between pt-4 border-t border-gold/10">
-          <span className="font-cormorant text-xl text-cream">
-            {item.currency === "INR" || !item.currency
-              ? `₹${Math.round(item.price).toLocaleString("en-IN")}`
-              : `${item.currency} ${Math.round(item.price)}`}
-          </span>
-          {canBuy ? (
-            <Button
-              size="sm"
-              onClick={handleAdd}
-              disabled={status === "adding"}
-              className={cn(
-                "gap-2",
-                status === "added" && "bg-emerald-600 hover:bg-emerald-600",
-                status === "error" && "bg-red-600 hover:bg-red-600",
-              )}
-            >
-              {status === "adding" ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Adding
-                </>
-              ) : status === "added" ? (
-                <>
-                  <Check className="h-3.5 w-3.5" />
-                  Added
-                </>
-              ) : status === "error" ? (
-                "Retry"
-              ) : (
-                <>
-                  <ShoppingBag className="h-3.5 w-3.5" />
-                  Add to cart
-                </>
-              )}
-            </Button>
-          ) : (
-            <TooltipProvider delayDuration={150}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span tabIndex={0} className="inline-flex">
-                    <Button size="sm" variant="outline" disabled className="gap-2">
-                      <ShoppingBag className="h-3.5 w-3.5" />
-                      Sold out
-                    </Button>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent side="top">
-                  This freshener is currently sold out.
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
-        </div>
+  return <article aria-label={item.name} className="min-w-0 flex flex-col overflow-hidden rounded-xl border border-gold/15 bg-bz-secondary">
+    <Link to={detailHref} aria-label={`View ${title} car perfume`} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+      <div className="relative aspect-square bg-bz-secondary">
+        {item.image ? <img src={item.image} alt={item.name} width={600} height={600} loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-sm text-cream-muted">Photo coming soon</span>}
+        {savings !== null && <span className="absolute left-2 top-2 rounded bg-bz-primary px-2 py-1 text-xs text-gold">{savings}% off</span>}
       </div>
-    </article>
-  );
+    </Link>
+    <div className="flex flex-1 flex-col p-3 sm:p-5">
+      <p className="text-gold text-[10px] uppercase tracking-widest mb-2">Hanging car perfume</p>
+      <Link to={detailHref} className="text-cream hover:text-gold"><h3 className="font-cormorant text-2xl leading-tight break-words">{title}</h3></Link>
+      {item.notes.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{item.notes.map((note) => <span key={note} className="rounded-full border border-gold/20 px-2 py-1 text-xs text-cream-muted">{note}</span>)}</div>}
+      {variants.length > 1 && <fieldset className="mt-4"><legend className="text-xs text-cream-muted mb-2">Bottle colour</legend><div className="flex flex-wrap gap-1.5">{variants.map((v) => <button type="button" key={v.id} aria-label={`${title}: ${v.title}${v.availableForSale ? "" : " sold out"}`} aria-pressed={variant?.id === v.id} onClick={() => { setSelectedId(v.id); setStatus("idle"); }} className={`min-h-11 px-2 sm:px-3 rounded-md border text-xs ${variant?.id === v.id ? "border-gold text-gold bg-gold/10" : "border-gold/20 text-cream-muted"}`}>
+        {v.title}{!v.availableForSale && <span className="block text-[10px]">Sold out</span>}
+      </button>)}</div></fieldset>}
+      <div className="mt-auto pt-4"><div className="flex flex-wrap items-baseline gap-2 mb-3"><span className="text-xl text-cream">{money(price)}</span>{savings !== null && <span className="text-xs text-cream-muted"><span className="sr-only">MRP </span><s>{money(compareAt!)}</s></span>}</div>
+        <Button className="w-full min-h-11 gap-1.5 text-xs sm:text-sm" onClick={handleAdd} disabled={!canBuy || isLoading} aria-label={canBuy ? `Add ${title} ${variant?.title} to cart` : `${title} ${variant?.title} sold out`}>
+          {status === "adding" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ShoppingBag className="h-4 w-4" aria-hidden />}
+          {!canBuy ? "Sold out" : status === "adding" ? "Adding…" : status === "error" ? "Retry" : "Add to cart"}
+        </Button>{status === "error" && <p role="alert" className="text-xs text-cream-muted mt-2">Couldn't add this item. Please try again.</p>}
+      </div>
+    </div>
+  </article>;
 }

@@ -41,6 +41,7 @@ export interface ShopifyProduct {
             currencyCode: string;
           };
           availableForSale: boolean;
+          compareAtPrice?: { amount: string; currencyCode: string } | null;
           quantityAvailable?: number | null;
           selectedOptions: Array<{
             name: string;
@@ -90,7 +91,8 @@ export const STOREFRONT_QUERY = `
                   amount
                   currencyCode
                 }
-                availableForSale
+                compareAtPrice { amount currencyCode }
+            availableForSale
                 selectedOptions {
                   name
                   value
@@ -226,6 +228,7 @@ export const PRODUCT_BY_HANDLE_QUERY = `
             id
             title
             price { amount currencyCode }
+            compareAtPrice { amount currencyCode }
             availableForSale
             selectedOptions { name value }
           }

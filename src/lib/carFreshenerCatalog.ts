@@ -5,12 +5,15 @@ import {
   type ShopifyProduct,
 } from "@/lib/shopify";
 
+import { extractVerifiedNotes, getVerifiedFamilies, type ScentFilter } from "./carFreshenerShopping";
+
 export interface CarFreshenerListItem {
   handle: string;
   name: string;
   tagline: string;
   description: string;
   notes: string[];
+  families?: ScentFilter[];
   price: number;
   currency: string;
   accentHsl: string;
@@ -29,7 +32,8 @@ function fromShopify(p: ShopifyProduct): CarFreshenerListItem {
     name: p.node.title,
     tagline: p.node.description?.match(/^[^.]+\.?/)?.[0] ?? "",
     description: p.node.description ?? "",
-    notes: [],
+    notes: extractVerifiedNotes(p.node.description ?? ""),
+    families: getVerifiedFamilies(p.node.description ?? "", p.node.tags),
     price: parseFloat(variant?.price.amount ?? p.node.priceRange.minVariantPrice.amount),
     currency: variant?.price.currencyCode ?? p.node.priceRange.minVariantPrice.currencyCode,
     accentHsl: "43 56% 55%",
