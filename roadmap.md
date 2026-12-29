@@ -19,4 +19,5 @@
 - [ ] Test live catalog, colours, availability, cart updates and checkout hand-off.
 - [ ] Bundle offer — await exact offer. Free-delivery nudge omitted: owner confirmed no threshold.
 - [ ] Detailed product policies and customer proof — await confirmed facts and real content.
-- [ ] Meta tracking and consent — await connection/pixel, catalogue matching and consent choice; verify Shopify purchase reporting.
+- [ ] Regional consent banner (owner chose: ask in consent-required regions, ordinary measurement elsewhere) with advertising and analytics choices.
+- [ ] Meta tracking — connection linked; select pixel, install gated events, verify sends and Shopify purchase reporting.
