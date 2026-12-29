@@ -27,7 +27,8 @@ export default function CarFreshenerCard({ item }: Props) {
     "idle",
   );
 
-  const canBuy = !!(item.shopify && item.variantId);
+  const variant = item.shopify?.node.variants.edges.find((e) => e.node.id === item.variantId)?.node;
+  const canBuy = !!variant?.availableForSale;
   const detailHref = `/shop/car-fresheners/${item.handle}`;
 
   const handleAdd = async (e: React.MouseEvent) => {
@@ -35,7 +36,6 @@ export default function CarFreshenerCard({ item }: Props) {
     e.stopPropagation();
     if (!canBuy || !item.shopify || !item.variantId || status === "adding") return;
     setStatus("adding");
-    const variant = item.shopify.node.variants.edges[0]?.node;
     const ok = await addItem({
       product: item.shopify,
       variantId: item.variantId,
@@ -167,12 +167,12 @@ export default function CarFreshenerCard({ item }: Props) {
                   <span tabIndex={0} className="inline-flex">
                     <Button size="sm" variant="outline" disabled className="gap-2">
                       <ShoppingBag className="h-3.5 w-3.5" />
-                      Coming soon
+                      Sold out
                     </Button>
                   </span>
                 </TooltipTrigger>
                 <TooltipContent side="top">
-                  Launching soon on our store.
+                  This freshener is currently sold out.
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

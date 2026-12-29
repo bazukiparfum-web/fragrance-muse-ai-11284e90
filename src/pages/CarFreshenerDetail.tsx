@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import {
   Loader2,
@@ -105,9 +106,16 @@ function formatPrice(amount: number, currency: string) {
 
 export default function CarFreshenerDetail() {
   const { handle = "" } = useParams();
-  const [item, setItem] = useState<CarFreshenerListItem | null>(null);
-  const [siblings, setSiblings] = useState<CarFreshenerListItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: item, isLoading: loading, isError, refetch } = useQuery({
+    queryKey: ["car-freshener", handle],
+    queryFn: () => getCarFreshenerByHandle(handle),
+  });
+  const { data: catalog = [] } = useQuery({ queryKey: ["car-fresheners"], queryFn: fetchCarFreshenerCatalog });
+  const siblings = catalog.filter((c) => c.handle !== handle).slice(0, 3);
+  const [selectedVariantId, setSelectedVariantId] = useState<string>();
+  const variant = item?.shopify?.node.variants.edges.find((e) => e.node.id === selectedVariantId)?.node
+    ?? item?.shopify?.node.variants.edges.find((e) => e.node.id === item.variantId)?.node;
+  const price = variant ? Number(variant.price.amount) : item?.price ?? 0;
   const [status, setStatus] = useState<"idle" | "adding" | "added" | "error">(
     "idle",
   );
@@ -125,36 +133,17 @@ export default function CarFreshenerDetail() {
       : "Luxury hanging car fresheners by Bazuki.",
   });
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    (async () => {
-      const [detail, catalog] = await Promise.all([
-        getCarFreshenerByHandle(handle),
-        fetchCarFreshenerCatalog(),
-      ]);
-      if (cancelled) return;
-      setItem(detail);
-      setSiblings(catalog.filter((c) => c.handle !== handle).slice(0, 3));
-      setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [handle]);
-
-  const canBuy = !!(item?.shopify && item.variantId);
+  const canBuy = !!(item?.shopify && variant?.availableForSale);
 
   const handleAdd = async (openAfter = true) => {
-    if (!canBuy || !item?.shopify || !item.variantId || status === "adding")
+    if (!canBuy || !item?.shopify || !variant || status === "adding")
       return;
     setStatus("adding");
-    const variant = item.shopify.node.variants.edges[0]?.node;
     const ok = await addItem({
       product: item.shopify,
-      variantId: item.variantId,
+      variantId: variant.id,
       variantTitle: variant?.title ?? "Default",
-      price: { amount: String(item.price), currencyCode: item.currency },
+      price: variant.price,
       quantity,
       selectedOptions: variant?.selectedOptions ?? [],
     });
@@ -187,10 +176,10 @@ export default function CarFreshenerDetail() {
         offers: {
           "@type": "Offer",
           priceCurrency: item.currency || "INR",
-          price: item.price,
+          price,
           availability: canBuy
             ? "https://schema.org/InStock"
-            : "https://schema.org/PreOrder",
+            : "https://schema.org/OutOfStock",
         },
       }
     : null;
@@ -209,6 +198,11 @@ export default function CarFreshenerDetail() {
         {loading ? (
           <div className="container mx-auto px-6 py-24 text-center">
             <Loader2 className="mx-auto h-6 w-6 animate-spin text-gold" />
+          </div>
+        ) : isError ? (
+          <div className="container mx-auto px-6 py-24 text-center text-cream-muted" role="alert">
+            <p>We couldn't load this freshener. Please try again.</p>
+            <Button onClick={() => refetch()} className="mt-4">Try again</Button>
           </div>
         ) : !item ? (
           <div className="container mx-auto px-6 py-24 text-center">
@@ -297,7 +291,7 @@ export default function CarFreshenerDetail() {
                     <div className="border-t border-gold/10 pt-5">
                       <div className="flex items-baseline gap-3">
                         <span className="font-cormorant text-3xl text-cream">
-                          {formatPrice(item.price, item.currency)}
+                          {formatPrice(price, item.currency)}
                         </span>
                         <span className="text-cream-muted text-sm">
                           · ~45 days
@@ -307,6 +301,18 @@ export default function CarFreshenerDetail() {
                         Tax included · Shipping calculated at checkout
                       </p>
                     </div>
+
+                    <fieldset className="mt-5">
+                      <legend className="text-cream text-sm mb-2">Color</legend>
+                      <div className="flex gap-2">
+                        {item.shopify?.node.variants.edges.map(({ node: option }) => (
+                          <Button key={option.id} type="button" variant={variant?.id === option.id ? "default" : "outline"}
+                            aria-pressed={variant?.id === option.id} onClick={() => { setSelectedVariantId(option.id); setStatus("idle"); }}>
+                            {option.title}{!option.availableForSale ? " · Sold out" : ""}
+                          </Button>
+                        ))}
+                      </div>
+                    </fieldset>
 
                     {/* Qty + Add to cart */}
                     <div className="mt-5 flex items-stretch gap-3">
@@ -385,12 +391,12 @@ export default function CarFreshenerDetail() {
                                   className="w-full gap-2"
                                 >
                                   <ShoppingBag className="h-4 w-4" />
-                                  Coming soon
+                                  Sold out
                                 </Button>
                               </span>
                             </TooltipTrigger>
                             <TooltipContent side="top">
-                              Launching soon on our store.
+                              This color is currently sold out. Choose another color.
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
@@ -444,11 +450,7 @@ export default function CarFreshenerDetail() {
                           Description
                         </AccordionTrigger>
                         <AccordionContent className="text-cream-muted leading-relaxed">
-                          {item.name} is a hanging car perfume composed like
-                          fine fragrance — a slow-diffusing blend that keeps
-                          your cabin considered for 30–45 days. Leak-proof
-                          glass, hand-finished cord, IFRA-safe oils. Made in
-                          India in small batches.
+                          {item.description}
                         </AccordionContent>
                       </AccordionItem>
                     </Accordion>
@@ -582,7 +584,7 @@ export default function CarFreshenerDetail() {
                 {item.name}
               </div>
               <div className="text-gold text-sm">
-                {formatPrice(item.price, item.currency)}
+                {formatPrice(price, item.currency)}
               </div>
             </div>
             {canBuy ? (
@@ -602,7 +604,7 @@ export default function CarFreshenerDetail() {
               </Button>
             ) : (
               <Button size="sm" variant="outline" disabled className="shrink-0">
-                Coming soon
+                Sold out
               </Button>
             )}
           </div>

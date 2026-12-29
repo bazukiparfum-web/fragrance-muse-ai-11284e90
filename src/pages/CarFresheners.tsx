@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Leaf, ShieldCheck, Sparkles, Factory, Loader2 } from "lucide-react";
 import Header from "@/components/Header";
@@ -29,7 +29,7 @@ const TRUST = [
 
 const HOW = [
   { step: "01", title: "Hang", copy: "Loop over your rear-view mirror. It sits flush, no rattle." },
-  { step: "02", title: "Diffuse", copy: "The oil-infused disc releases scent slowly as air moves." },
+  { step: "02", title: "Diffuse", copy: "The hanging bottle releases scent as air moves." },
   { step: "03", title: "Refresh", copy: "Swap for a new one every 30–45 days to keep it vivid." },
 ];
 
@@ -44,7 +44,7 @@ const FAQS = [
   },
   {
     q: "Can I refill or reorder my favourite?",
-    a: "Each disc is a single-use hanging freshener. Reordering the same scent is one click when we go live.",
+    a: "You can reorder your favourite hanging car perfume from this collection.",
   },
   {
     q: "Do you do bulk orders for dealerships, taxis or corporate gifting?",
@@ -59,20 +59,10 @@ const CarFreshenersPage = () => {
       "Luxury hanging car fresheners by Bazuki — IFRA-safe fragrance oils, 30–45 days of scent, crafted like fine perfume. Made in India.",
   });
 
-  const [items, setItems] = useState<CarFreshenerListItem[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchCarFreshenerCatalog().then((res) => {
-      if (cancelled) return;
-      setItems(res);
-      setLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data: items = [], isLoading: loading, isError, refetch } = useQuery({
+    queryKey: ["car-fresheners"],
+    queryFn: fetchCarFreshenerCatalog,
+  });
 
   const breadcrumbs = buildBreadcrumbs([
     { name: "Home", path: "/" },
@@ -108,8 +98,8 @@ const CarFreshenersPage = () => {
               Hanging car perfumes, crafted like fine fragrance
             </h1>
             <p className="text-cream-muted text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-              Six carefully-composed scents on hand-finished discs. Long-lasting,
-              IFRA-safe, and designed to make every drive feel considered.
+              Discover twelve hanging car perfumes with natural essential oils,
+              in Black and White bottle options.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mt-10">
               <Button asChild size="lg">
@@ -149,13 +139,20 @@ const CarFreshenersPage = () => {
                 The collection
               </p>
               <h2 className="font-cormorant text-3xl md:text-5xl text-cream leading-tight">
-                Six scents. One considered ritual.
+                Twelve scents. One considered ritual.
               </h2>
             </div>
             {loading ? (
               <div className="flex justify-center py-16">
                 <Loader2 className="h-6 w-6 animate-spin text-gold" />
               </div>
+            ) : isError ? (
+              <div className="text-center text-cream-muted" role="alert">
+                <p>We couldn't load the car fresheners. Please try again.</p>
+                <Button onClick={() => refetch()} variant="outline" className="mt-4">Try again</Button>
+              </div>
+            ) : items.length === 0 ? (
+              <p className="text-center text-cream-muted">No products found</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {items.map((item) => (
