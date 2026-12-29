@@ -69,6 +69,8 @@ const PerfumeCategoriesHub = lazy(() => import("./pages/seo/PerfumeCategoriesHub
 const ScentMoodsHub = lazy(() => import("./pages/seo/ScentMoodsHub"));
 const GuidesHub = lazy(() => import("./pages/seo/GuidesHub"));
 
+const RoomFresheners = lazy(() => import("./pages/RoomFresheners"));
+const RoomFreshenerDetail = lazy(() => import("./pages/RoomFreshenerDetail"));
 const CarFresheners = lazy(() => import("./pages/CarFresheners"));
 const DiffuserSets = lazy(() => import("./pages/DiffuserSets"));
 const CarFreshenerDetail = lazy(() => import("./pages/CarFreshenerDetail"));
@@ -101,6 +103,8 @@ const AppInner = () => {
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/shop/cart" element={<Cart />} />
+            <Route path="/shop/room-fresheners" element={<RoomFresheners />} />
+            <Route path="/shop/room-fresheners/:handle" element={<RoomFreshenerDetail />} />
             <Route path="/shop/car-fresheners" element={<CarFresheners />} />
             <Route path="/shop/diffusers" element={<DiffuserSets />} />
             <Route path="/shop/car-fresheners/:handle" element={<CarFreshenerDetail />} />

@@ -7,6 +7,7 @@ import { SearchOverlay } from './SearchOverlay';
 
 const NAV_LINKS = [
   { label: 'Shop', path: '/collection' },
+  { label: 'Room Fresheners', path: '/shop/room-fresheners' },
   { label: 'Car Fresheners', path: '/shop/car-fresheners' },
   { label: 'Diffusers', path: '/shop/diffusers' },
   { label: 'Scent Quiz', path: '/shop/quiz' },
@@ -116,7 +117,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop nav links */}
-          <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+          <nav className="hidden xl:flex items-center gap-4 absolute left-1/2 -translate-x-1/2">
             {NAV_LINKS.map((link) => {
               const active = isActive(link.path);
               return (
@@ -124,7 +125,7 @@ const Header = () => {
                   key={link.path}
                   to={link.path}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative font-sans uppercase transition-colors hover:text-[color:var(--bz-cream)] after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-px after:w-full after:bg-[#C9A84C] after:origin-left after:transition-transform after:duration-200 after:ease-out ${active ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100'}`}
+                  className={`relative whitespace-nowrap font-sans uppercase transition-colors hover:text-[color:var(--bz-cream)] after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-px after:w-full after:bg-[#C9A84C] after:origin-left after:transition-transform after:duration-200 after:ease-out ${active ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100'}`}
                   style={{
                     color: active ? CREAM : MUTED,
                     fontSize: '12px',
@@ -199,7 +200,7 @@ const Header = () => {
             {/* CTA */}
             <Link
               to="/shop/quiz"
-              className="hidden md:inline-flex items-center px-5 py-2 rounded-full text-[11px] uppercase font-semibold transition-all duration-200 ease-out hover:scale-[1.02]"
+              className="hidden xl:inline-flex items-center px-5 py-2 rounded-full text-[11px] uppercase font-semibold transition-all duration-200 ease-out hover:scale-[1.02]"
               style={{
                 background: GOLD,
                 color: '#0A0805',
@@ -219,7 +220,7 @@ const Header = () => {
             <button
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="md:hidden inline-flex flex-col items-end justify-center gap-[5px] w-7 h-7"
+              className="xl:hidden inline-flex flex-col items-end justify-center gap-[5px] w-7 h-7"
             >
               <span className="block h-px w-6" style={{ backgroundColor: GOLD }} />
               <span className="block h-px w-6" style={{ backgroundColor: GOLD }} />
@@ -232,7 +233,7 @@ const Header = () => {
       {/* Mobile fullscreen menu */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-[60] md:hidden animate-slide-in-right"
+          className="fixed inset-0 z-[60] xl:hidden overflow-y-auto animate-slide-in-right"
           style={{ backgroundColor: BLACK }}
         >
           <div className="flex items-center justify-between px-6 h-16">
@@ -251,7 +252,7 @@ const Header = () => {
             </button>
           </div>
 
-          <nav className="flex flex-col px-8 pt-8">
+          <nav className="flex flex-col px-8 pt-4">
             {NAV_LINKS.map((link) => {
               const active = isActive(link.path);
               return (
@@ -259,7 +260,7 @@ const Header = () => {
                   key={link.path}
                   onClick={() => handleMobileNav(link.path)}
                   aria-current={active ? 'page' : undefined}
-                  className="text-left py-5 font-cormorant text-3xl border-b transition-colors"
+                  className="text-left py-3 font-cormorant text-2xl border-b transition-colors"
                   style={{
                     color: active ? GOLD : CREAM,
                     borderColor: `${GOLD}1A`,
@@ -273,7 +274,7 @@ const Header = () => {
             })}
           </nav>
 
-          <div className="absolute bottom-10 left-0 right-0 px-8 flex flex-col items-stretch gap-4">
+          <div className="mt-6 pb-8 px-8 flex flex-col items-stretch gap-4">
             <button
               onClick={() => { setMobileOpen(false); navigate('/shop/quiz'); }}
               className="w-full py-3 rounded-full text-xs uppercase font-semibold transition-all duration-200 ease-out hover:scale-[1.02]"
