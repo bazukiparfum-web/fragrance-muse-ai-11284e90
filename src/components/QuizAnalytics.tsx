@@ -51,9 +51,12 @@ export const QuizAnalytics = ({ userAnswers }: QuizAnalyticsProps) => {
     );
   }
 
-  if (!analytics) {
+  // Groups too small to show without describing individual customers are left out.
+  if (!analytics || analytics.totalResponses === 0) {
     return null;
   }
+  const { ageRanges, genders, settings } = analytics.demographics;
+  const hasDemographics = ageRanges.length + genders.length + settings.length > 0;
 
   const COLORS = ['hsl(var(--primary))', 'hsl(var(--accent))', 'hsl(var(--secondary))', 'hsl(var(--muted))'];
 
@@ -158,7 +161,13 @@ export const QuizAnalytics = ({ userAnswers }: QuizAnalyticsProps) => {
         </TabsContent>
 
         <TabsContent value="demographics" className="space-y-4">
+          {!hasDemographics && (
+            <Card className="p-6 text-sm text-muted-foreground">
+              Not enough answers yet to show this comparison.
+            </Card>
+          )}
           <div className="grid md:grid-cols-2 gap-4">
+            {ageRanges.length > 0 && (
             <Card className="p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Users className="h-5 w-5 text-primary" />
@@ -179,7 +188,9 @@ export const QuizAnalytics = ({ userAnswers }: QuizAnalyticsProps) => {
                 </BarChart>
               </ResponsiveContainer>
             </Card>
+            )}
 
+            {genders.length > 0 && (
             <Card className="p-6">
               <h3 className="font-serif text-xl font-bold mb-4">Gender Identity</h3>
               <ResponsiveContainer width="100%" height={250}>
@@ -197,7 +208,9 @@ export const QuizAnalytics = ({ userAnswers }: QuizAnalyticsProps) => {
                 </BarChart>
               </ResponsiveContainer>
             </Card>
+            )}
 
+            {settings.length > 0 && (
             <Card className="p-6 md:col-span-2">
               <div className="flex items-center gap-2 mb-4">
                 <MapPin className="h-5 w-5 text-primary" />
@@ -218,6 +231,7 @@ export const QuizAnalytics = ({ userAnswers }: QuizAnalyticsProps) => {
                 </BarChart>
               </ResponsiveContainer>
             </Card>
+            )}
           </div>
         </TabsContent>
       </Tabs>

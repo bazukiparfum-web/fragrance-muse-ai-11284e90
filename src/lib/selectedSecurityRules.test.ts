@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { unpaidGiftCardState } from '../../supabase/functions/purchase-gift-card/rules';
 import { referralDiscountAmount } from '../../supabase/functions/create-referral-discount/rules';
+import { buildQuizAnalytics, safeGroups } from '../../supabase/functions/get-quiz-analytics/rules';
 import { safeFormulaResults } from '../../supabase/functions/_shared/quizEmailData';
 
 describe('earned referral discounts', () => {
@@ -28,3 +29,29 @@ describe('visitor-written quiz data in branded emails', () => {
  it('unpaid gift card requests have no spendable balance', () => {
    expect(unpaidGiftCardState()).toEqual({ status: 'pending_payment', balance_inr: 0 });
  });
+
+describe('public quiz comparison statistics', () => {
+  it('hides a chart built from fewer than 20 answers', () => {
+    expect(safeGroups({ Female: 12, Male: 7 })).toEqual([]);
+  });
+  it('hides any group of fewer than 10 people and rounds the rest', () => {
+    expect(safeGroups({ '25-34': 23, '35-44': 12, '65+': 3 })).toEqual([
+      { name: '25-34', count: 25, percentage: 61 },
+      { name: '35-44', count: 10, percentage: 32 },
+    ]);
+  });
+  it('publishes nothing when only a few customers have answered', () => {
+    const few = Array.from({ length: 3 }, () => ({ gender: 'Female', colorHue: 10, personalityTraits: { shy: 9 } }));
+    const out = buildQuizAnalytics(few, { personalityTraits: { shy: 2 } });
+    expect(out.totalResponses).toBe(0);
+    expect(out.personalityTraits).toEqual([]);
+    expect(out.colorDistribution).toEqual([]);
+    expect(out.demographics).toEqual({ ageRanges: [], genders: [], settings: [] });
+  });
+  it('shows averages once 20 customers have answered', () => {
+    const many = Array.from({ length: 24 }, (_, i) => ({ personalityTraits: { shy: i < 12 ? 4 : 6 } }));
+    const out = buildQuizAnalytics(many, { personalityTraits: { shy: 9 } });
+    expect(out.totalResponses).toBe(20);
+    expect(out.personalityTraits).toEqual([{ trait: 'Shy', average: 5, yourValue: 9 }]);
+  });
+});
