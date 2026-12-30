@@ -47,13 +47,16 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!roleCheck) return json({ error: 'Forbidden' }, 403);
 
-    const { data: callerProfile } = await admin
-      .from('profiles')
-      .select('email')
-      .eq('id', callerId)
-      .maybeSingle();
-    const callerEmail = (callerProfile?.email ?? '').toLowerCase();
-    const isPrimaryAdmin = callerEmail === PRIMARY_ADMIN_EMAIL.toLowerCase();
+    // Identity comes from the sign-in record, never from the profile row:
+    // a user can edit their own profile email, but not their verified sign-in email.
+    const authEmail = async (userId: string) => {
+      const { data, error } = await admin.auth.admin.getUserById(userId);
+      if (error || !data?.user) return null;
+      return (data.user.email ?? '').toLowerCase();
+    };
+
+    const callerEmail = (await authEmail(callerId)) ?? '';
+    const isPrimaryAdmin = callerEmail !== '' && callerEmail === PRIMARY_ADMIN_EMAIL.toLowerCase();
 
     const body = await req.json();
     const action = body.action as string;
@@ -63,13 +66,11 @@ Deno.serve(async (req) => {
     };
 
     const getTarget = async (userId: string) => {
-      const { data: p } = await admin
-        .from('profiles')
-        .select('id, email')
-        .eq('id', userId)
-        .maybeSingle();
-      if (!p) throw new Error('User not found');
-      return p as { id: string; email: string };
+      if (typeof userId !== 'string' || !/^[0-9a-f-]{36}$/i.test(userId))
+        throw new Error('User not found');
+      const email = await authEmail(userId);
+      if (email === null) throw new Error('User not found');
+      return { id: userId, email };
     };
 
     const guardTarget = (target: { id: string; email: string }) => {
