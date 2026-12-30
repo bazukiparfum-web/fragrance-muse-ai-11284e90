@@ -3,13 +3,14 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { CartProvider } from "@/contexts/CartContext";
 import { QuizProvider } from "@/contexts/QuizContext";
 import { useCartSync } from "@/hooks/useCartSync";
 import ScrollToTop from "./components/ScrollToTop";
 import ConsentManager from "./components/consent/ConsentManager";
 import NotifyMeDialog from "./components/store/NotifyMeDialog";
+import { diffuserHomeTarget } from "./lib/domainHomeRedirects";
 
 // Entry routes stay eager so first paint never waits on a second request.
 import Index from "./pages/Index";
@@ -89,6 +90,14 @@ const RouteFallback = () => (
   <div className="min-h-screen" style={{ backgroundColor: "#0A0805" }} aria-busy="true" />
 );
 
+// The 360aroma domain opens straight on the diffuser collection; every other
+// host keeps the normal home page.
+const HomeRoute = () => {
+  const { pathname } = useLocation();
+  const target = diffuserHomeTarget(window.location.hostname, pathname);
+  return target ? <Navigate to={target} replace /> : <Index />;
+};
+
 const AppInner = () => {
   useCartSync();
   return (
@@ -99,7 +108,7 @@ const AppInner = () => {
         <ScrollToTop />
         <Suspense fallback={<RouteFallback />}>
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<HomeRoute />} />
             <Route path="/home" element={<Navigate to="/" replace />} />
 
             <Route path="/auth" element={<Auth />} />
