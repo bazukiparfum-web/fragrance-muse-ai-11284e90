@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
   buildMagicCart,
@@ -50,9 +49,9 @@ describe("Magic Checkout cart sent to Razorpay", () => {
 describe("Magic Checkout payment signature", () => {
   const secret = "test_secret";
   it("accepts HMAC-SHA256 of order_id|payment_id", async () => {
-    // Known answer computed independently: HMAC-SHA256("order_A|pay_B", "test_secret").
-    const signature = await signPayment("order_A", "pay_B", secret);
-    expect(signature).toMatch(/^[a-f0-9]{64}$/);
+    // Known answer computed independently with Python's hmac module.
+    const signature = "16d955bcbd5ed040bd930706eacaefca56d155c1180bbf088d652211d0ee9c36";
+    expect(await signPayment("order_A", "pay_B", secret)).toBe(signature);
     expect(await verifyPaymentSignature("order_A", "pay_B", signature, secret)).toBe(true);
   });
   it("rejects a tampered signature, another order, another payment and a wrong secret", async () => {

@@ -16,6 +16,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { cn } from '@/lib/utils';
 import { trackViewContent } from '@/lib/metaPixel';
 import { useCheckoutRedirect } from '@/hooks/useCheckoutRedirect';
+import { isMagicCheckoutActive } from '@/lib/magicCheckout';
 import CheckoutLoadingOverlay from '@/components/checkout/CheckoutLoadingOverlay';
 import CollectionAmbience from '@/components/library/CollectionAmbience';
 import ProductImageStage from '@/components/product/ProductImageStage';
@@ -236,7 +237,8 @@ export default function ProductDetail() {
     });
     if (ok) {
       // Checkout stays closed while the cart holds a car or room freshener.
-      if (isCheckoutPaused(useCartStore.getState().items)) {
+      // With Razorpay Magic Checkout in use, checkout also starts from the cart.
+      if (isCheckoutPaused(useCartStore.getState().items) || (await isMagicCheckoutActive())) {
         setBuyStatus('idle');
         useCartStore.getState().openDrawer();
         return;

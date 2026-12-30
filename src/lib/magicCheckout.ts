@@ -1,6 +1,6 @@
 // Browser side of Razorpay Magic Checkout: switch, script loader and backend calls.
 import { supabase } from "@/integrations/supabase/client";
-import { hasMagicTestFlag, readUtm, type MagicConfig } from "@/lib/magicCheckoutRules";
+import { hasMagicTestFlag, readUtm, shouldUseMagic, type MagicConfig } from "@/lib/magicCheckoutRules";
 
 const SCRIPT_URL = "https://checkout.razorpay.com/v1/magic-checkout.js";
 const TEST_KEY = "bz_magic_test";
@@ -64,6 +64,11 @@ export function fetchMagicConfig(): Promise<MagicConfig> {
     configPromise.catch(() => { configPromise = null; });
   }
   return configPromise;
+}
+
+/** True when checkout should run through Magic Checkout; false whenever that cannot be confirmed. */
+export function isMagicCheckoutActive(): Promise<boolean> {
+  return fetchMagicConfig().then((config) => shouldUseMagic(config, isMagicTest())).catch(() => false);
 }
 
 let scriptPromise: Promise<void> | null = null;
