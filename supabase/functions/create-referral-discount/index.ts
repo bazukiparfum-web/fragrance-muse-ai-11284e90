@@ -7,6 +7,7 @@ const corsHeaders = {
 
 const SHOPIFY_STORE_DOMAIN = 'fragrance-muse-ai-vq4z1.myshopify.com';
 const SHOPIFY_API_VERSION = '2025-07';
+const MAX_REFERRAL_DISCOUNT_INR = 100;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -32,8 +33,17 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { referralRewardId } = await req.json();
-    console.log('Creating Shopify discount for referral reward:', referralRewardId);
+    const body = await req.json().catch(() => null);
+    const referralRewardId = body?.referralRewardId;
+    if (
+      typeof referralRewardId !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(referralRewardId)
+    ) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid request' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Service-role client for trusted lookups
     const adminClient = createClient(
@@ -65,17 +75,47 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Never trust a client-supplied amount — read it from the database
+    // A discount exists only once the referral has been earned: the referred
+    // friend's first order completed the reward. Pending rewards give nothing.
+    if (reward.status !== 'completed') {
+      return new Response(
+        JSON.stringify({ error: 'This reward is not available yet' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // The amount is the fixed referral value, never more than what the row says
+    // and never more than the programme allows.
+    const usedColumn = isReferrer ? 'referrer_discount_used' : 'referee_discount_used';
     const storedAmount = isReferrer
       ? reward.referrer_discount_amount
       : reward.referee_discount_amount;
-    const discountAmount = Number(storedAmount);
+    const discountAmount = Math.min(Number(storedAmount), MAX_REFERRAL_DISCOUNT_INR);
     if (!Number.isFinite(discountAmount) || discountAmount <= 0) {
       return new Response(
         JSON.stringify({ error: 'No discount available for this reward' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    // Take the reward exactly once before creating anything in Shopify. A second
+    // or parallel request finds it already taken and stops.
+    const { data: taken, error: takeError } = await adminClient
+      .from('referral_rewards')
+      .update({ [usedColumn]: true })
+      .eq('id', referralRewardId)
+      .eq('status', 'completed')
+      .or(`${usedColumn}.is.null,${usedColumn}.eq.false`)
+      .select('id');
+    if (takeError) throw takeError;
+    if (!taken || taken.length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'This reward has already been used' }),
+        { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const releaseReward = () =>
+      adminClient.from('referral_rewards').update({ [usedColumn]: false }).eq('id', referralRewardId);
 
     // Generate unique discount code
     const discountCode = `FRIEND${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
@@ -111,6 +151,7 @@ Deno.serve(async (req) => {
     if (!priceRuleResponse.ok) {
       const errorText = await priceRuleResponse.text();
       console.error('Shopify price rule error:', errorText);
+      await releaseReward();
       throw new Error(`Failed to create price rule: ${errorText}`);
     }
 
@@ -139,6 +180,7 @@ Deno.serve(async (req) => {
     if (!discountResponse.ok) {
       const errorText = await discountResponse.text();
       console.error('Shopify discount code error:', errorText);
+      await releaseReward();
       throw new Error(`Failed to create discount code: ${errorText}`);
     }
 
@@ -156,9 +198,8 @@ Deno.serve(async (req) => {
     );
   } catch (error) {
     console.error('Error in create-referral-discount:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return new Response(
-      JSON.stringify({ error: errorMessage }),
+      JSON.stringify({ error: 'Could not create the discount' }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

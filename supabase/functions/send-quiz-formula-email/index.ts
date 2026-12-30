@@ -6,6 +6,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendTemplateEmailLogged } from '../_shared/transactional-email-templates/send-and-log.ts'
+import { safeFormulaResults } from '../_shared/quizEmailData.ts'
 
 const json = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -52,8 +53,9 @@ Deno.serve(async (req) => {
     return json({ error: 'No email saved for this session' }, 404)
   }
 
-  // deno-lint-ignore no-explicit-any
-  const results = Array.isArray(session.formula_results) ? (session.formula_results as any[]) : []
+  // The visitor's browser wrote these results, so only short plain names and
+  // notes are passed on to the email.
+  const results = safeFormulaResults(session.formula_results)
   const top = results[0] ?? null
 
   try {
@@ -65,7 +67,7 @@ Deno.serve(async (req) => {
         idempotencyKey: `quiz-formula-immediate-${session.session_id}`,
         templateData: {
           sessionId: session.session_id,
-          bestMatchName: top?.fragrance_name || top?.name || null,
+          bestMatchName: top?.fragrance_name ?? null,
           formulaResults: results,
         },
       },

@@ -7,6 +7,8 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2.39.0'
 import { sendTemplateEmailLogged } from '../_shared/transactional-email-templates/send-and-log.ts'
+import { authenticateCronRequest } from '../_shared/cron-auth.ts'
+import { safeFormulaResults, safeWord } from '../_shared/quizEmailData.ts'
 
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -28,6 +30,10 @@ const noteNames = (arr: any): string[] => {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+
+  // Only the scheduled job may trigger follow-up emails.
+  const denied = authenticateCronRequest(req)
+  if (denied) return denied
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE)
   const now = new Date()
@@ -63,15 +69,14 @@ Deno.serve(async (req) => {
       if (!step) continue
       if (daysSince < step.day) continue
 
-      const topResult = Array.isArray(row.formula_results) ? row.formula_results[0] : null
-      const topNotesRaw =
-        topResult?.top_notes ?? topResult?.formula?.top ?? null
+      const results = safeFormulaResults(row.formula_results)
+      const topResult = results[0] ?? null
       const templateData: Record<string, unknown> = {
         sessionId: row.session_id,
-        bestMatchName: topResult?.fragrance_name || topResult?.name || null,
-        topNotes: noteNames(topNotesRaw),
-        dreamWord: (row.customer_profile as any)?.dream_word || null,
-        formulaResults: row.formula_results || [],
+        bestMatchName: topResult?.fragrance_name ?? null,
+        topNotes: topResult?.top_notes ?? [],
+        dreamWord: safeWord((row.customer_profile as any)?.dream_word),
+        formulaResults: results,
       }
 
       try {
@@ -99,12 +104,12 @@ Deno.serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ ok: true, processed: rows?.length ?? 0, dispatched }),
+      JSON.stringify({ ok: true, processed: rows?.length ?? 0, dispatched: dispatched.length }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     )
   } catch (e) {
     console.error('scheduler error', e)
-    return new Response(JSON.stringify({ ok: false, error: String(e) }), {
+    return new Response(JSON.stringify({ ok: false }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })

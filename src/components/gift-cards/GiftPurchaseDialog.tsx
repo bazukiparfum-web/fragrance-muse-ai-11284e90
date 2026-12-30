@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ArrowLeft, ArrowRight, Loader2, Check, Copy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -77,12 +77,19 @@ export const GiftPurchaseDialog = ({ open, onOpenChange, tier }: Props) => {
       const { data, error } = await supabase.functions.invoke("purchase-gift-card", {
         body: form,
       });
-      if (error) throw error;
-      if (!data?.ok) throw new Error(data?.error || "Failed");
-      setResultCode(data.code);
-      toast.success("Gift card created");
+      if (error) {
+        const status = (error as { context?: { status?: number } })?.context?.status;
+        if (status === 401) {
+          toast.error("Please sign in to request a gift card.");
+          return;
+        }
+        throw error;
+      }
+      if (!data?.ok) throw new Error("Failed");
+      setResultCode("requested");
+      toast.success("Gift card request received");
     } catch (e: any) {
-      toast.error(e.message || "Failed to create gift card");
+      toast.error("We couldn't submit your gift card request. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -113,7 +120,7 @@ export const GiftPurchaseDialog = ({ open, onOpenChange, tier }: Props) => {
 
         <div className="flex-1 overflow-y-auto px-6 py-6">
           {resultCode ? (
-            <SuccessScreen code={resultCode} form={form} onClose={close} />
+            <SuccessScreen form={form} onClose={close} />
           ) : (
             <>
               {step === 0 && (
@@ -178,7 +185,7 @@ export const GiftPurchaseDialog = ({ open, onOpenChange, tier }: Props) => {
                 {submitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
-                  <>Pay & Send · ₹{tierInfo.price.toLocaleString("en-IN")}</>
+                  <>Request gift card · ₹{tierInfo.price.toLocaleString("en-IN")}</>
                 )}
               </Button>
             )}
@@ -384,7 +391,7 @@ const StepCheckout = ({
       </div>
     </div>
     <p className="text-xs text-muted-foreground text-center">
-      You'll be redirected to a secure Bazuki payment page after this.
+      We'll email your account address to complete payment. The gift card is issued once payment is confirmed.
     </p>
   </div>
 );
@@ -397,11 +404,9 @@ const Row = ({ label, value }: { label: string; value: string }) => (
 );
 
 const SuccessScreen = ({
-  code,
   form,
   onClose,
 }: {
-  code: string;
   form: GiftFormData;
   onClose: () => void;
 }) => (
@@ -410,11 +415,12 @@ const SuccessScreen = ({
       <Check className="w-6 h-6 text-primary" />
     </div>
     <div>
-      <h3 className="font-cormorant text-3xl text-primary-foreground">Gift sent ✨</h3>
+      <h3 className="font-cormorant text-3xl text-primary-foreground">Request received ✨</h3>
       <p className="text-sm text-muted-foreground mt-2">
+        We'll email your account address to complete payment.{" "}
         {form.delivery_type === "digital"
-          ? `We'll email ${form.recipient_name} the gift card shortly.`
-          : `We'll ship ${form.recipient_name}'s gift card within 3 business days.`}
+          ? `${form.recipient_name} gets the gift card by email once payment is confirmed.`
+          : `${form.recipient_name}'s gift card ships once payment is confirmed.`}
       </p>
     </div>
     <GiftCardPreview
@@ -422,27 +428,7 @@ const SuccessScreen = ({
       recipientName={form.recipient_name}
       senderName={form.sender_name}
       message={form.personal_message}
-      code={code}
     />
-    <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 flex items-center justify-between gap-3">
-      <div className="text-left">
-        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          Gift code
-        </p>
-        <p className="font-mono text-base text-foreground">{code}</p>
-      </div>
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => {
-          navigator.clipboard.writeText(code);
-          toast.success("Code copied");
-        }}
-      >
-        <Copy className="w-3 h-3 mr-2" />
-        Copy
-      </Button>
-    </div>
     <Button onClick={onClose} className="w-full rounded-full">
       Done
     </Button>
