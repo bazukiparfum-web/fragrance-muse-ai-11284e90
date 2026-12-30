@@ -4,6 +4,32 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
+import { z } from "npm:zod@3.23.8";
+
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_JSON_BYTES = 100_000;
+
+const jsonField = <T extends z.ZodTypeAny>(schema: T) =>
+  schema.refine((v) => JSON.stringify(v ?? null).length <= MAX_JSON_BYTES, "too large");
+
+const optionalText = (max: number) => z.string().max(max).nullish();
+
+// The only fields a visitor may save for a quiz session. Everything that drives
+// follow-up emails and reporting (email, status, converted, order value, retarget
+// counters, expiry) is set by the server, never taken from the request.
+const UpsertPayload = z.object({
+  session_id: z.string().min(8).max(128).regex(/^[A-Za-z0-9_-]+$/),
+  quiz_type: optionalText(64),
+  quiz_answers: jsonField(z.record(z.unknown())).optional(),
+  formula_results: jsonField(z.array(z.unknown()).max(20)).optional(),
+  customer_profile: jsonField(z.record(z.unknown())).optional(),
+  browser_fingerprint: jsonField(z.record(z.unknown())).nullish(),
+  source_url: optionalText(2048),
+  utm_source: optionalText(256),
+  utm_medium: optionalText(256),
+  utm_campaign: optionalText(256),
+  utm_content: optionalText(256),
+});
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -49,23 +75,33 @@ serve(async (req) => {
     }
 
     if (operation === "upsert") {
-      const { payload } = body;
-      if (!payload || typeof payload !== "object") {
-        return json({ error: "payload required" }, 400);
+      const parsed = UpsertPayload.safeParse(body?.payload);
+      if (!parsed.success) {
+        return json({ error: "invalid payload", fields: parsed.error.flatten().fieldErrors }, 400);
       }
-      if (payload.session_id !== session_id) {
+      const p = parsed.data;
+      if (p.session_id !== session_id) {
         return json({ error: "session_id mismatch" }, 400);
+      }
+      const now = new Date();
+      // Unknown keys were dropped by the schema; status, email, conversion and
+      // retarget fields are left to their defaults or to the server paths that own them.
+      const row: Record<string, unknown> = {
+        session_id: p.session_id,
+        completed_at: now.toISOString(),
+        expires_at: new Date(now.getTime() + SESSION_TTL_MS).toISOString(),
+        last_seen_at: now.toISOString(),
+      };
+      for (const key of [
+        "quiz_type", "quiz_answers", "formula_results", "customer_profile",
+        "browser_fingerprint", "source_url",
+        "utm_source", "utm_medium", "utm_campaign", "utm_content",
+      ] as const) {
+        if (p[key] !== undefined) row[key] = p[key];
       }
       const { error } = await admin
         .from("quiz_sessions")
-        .upsert(
-          {
-            ...payload,
-            last_seen_at: new Date().toISOString(),
-            status: payload.status ?? "completed",
-          },
-          { onConflict: "session_id" },
-        );
+        .upsert(row, { onConflict: "session_id" });
       if (error) return json({ error: error.message }, 400);
       return json({ ok: true });
     }
