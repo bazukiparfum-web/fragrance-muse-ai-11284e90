@@ -3,7 +3,7 @@ import { unpaidGiftCardState } from '../../supabase/functions/purchase-gift-card
 import { referralDiscountAmount } from '../../supabase/functions/create-referral-discount/rules';
 import { buildQuizAnalytics, safeGroups } from '../../supabase/functions/get-quiz-analytics/rules';
 import { orderHasPhone } from '../../supabase/functions/whatsapp-optin/rules';
-import { safeFormulaResults } from '../../supabase/functions/_shared/quizEmailData';
+import { safeFormulaResults, safeRecipient } from '../../supabase/functions/_shared/quizEmailData';
 
 describe('earned referral discounts', () => {
   it('does not give pending rewards a discount', () => {
@@ -66,5 +66,18 @@ describe('WhatsApp notes on Shopify orders', () => {
     expect(orderHasPhone(order, '+919999999999')).toBe(false);
     expect(orderHasPhone({}, '+919876543210')).toBe(false);
     expect(orderHasPhone({ phone: '' }, '')).toBe(false);
+  });
+});
+
+describe('quiz email recipients', () => {
+  it('accepts one plain address', () => {
+    expect(safeRecipient(' Aanya@Example.com ')).toBe('aanya@example.com');
+  });
+  it('refuses lists, display names and header tricks', () => {
+    expect(safeRecipient('a@x.com, b@y.com')).toBeNull();
+    expect(safeRecipient('Bazuki <a@x.com>')).toBeNull();
+    expect(safeRecipient('a@x.com\nBcc: b@y.com')).toBeNull();
+    expect(safeRecipient('not-an-email')).toBeNull();
+    expect(safeRecipient(null)).toBeNull();
   });
 });

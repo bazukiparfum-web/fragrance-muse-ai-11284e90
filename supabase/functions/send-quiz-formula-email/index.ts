@@ -6,7 +6,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendTemplateEmailLogged } from '../_shared/transactional-email-templates/send-and-log.ts'
-import { safeFormulaResults } from '../_shared/quizEmailData.ts'
+import { safeFormulaResults, safeRecipient } from '../_shared/quizEmailData.ts'
 
 const json = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -52,6 +52,10 @@ Deno.serve(async (req) => {
   if (!session?.email) {
     return json({ error: 'No email saved for this session' }, 404)
   }
+  const recipient = safeRecipient(session.email)
+  if (!recipient) {
+    return json({ error: 'The saved email address is not valid' }, 400)
+  }
 
   // The visitor's browser wrote these results, so only short plain names and
   // notes are passed on to the email.
@@ -62,7 +66,7 @@ Deno.serve(async (req) => {
     const result = await sendTemplateEmailLogged(
       supabase,
       'quiz-formula-immediate',
-      session.email,
+      recipient,
       {
         idempotencyKey: `quiz-formula-immediate-${session.session_id}`,
         templateData: {

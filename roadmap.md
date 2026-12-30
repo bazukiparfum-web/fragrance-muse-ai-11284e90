@@ -37,7 +37,8 @@
 - [x] Old AI recommendation service (unused by the website) is admin-only.
 - [x] Share-image generator accepts internal calls only.
 - [x] Zuki chat access — owner decided guests keep access (no sign-in).
-- [ ] Quiz email recipients — awaits approval to require a verified account email for immediate and follow-up emails.
+- [x] Quiz result email goes to one plain address only (no lists or header tricks).
+- [ ] Quiz email recipients — awaits owner's choice: sign-in only (verified account email), keep guests with a per-address limit, or keep as is. All addresses captured so far are guests.
 - [x] WhatsApp notes reach a Shopify order only when the number is already on that order.
 - [ ] WhatsApp opt-in saving fails for every cart and order (database rejects the save; 0 opt-ins recorded) — awaits owner go-ahead to repair.
 - [ ] Order-match step after checkout can still add a saved opt-in to any order number — awaits owner go-ahead.

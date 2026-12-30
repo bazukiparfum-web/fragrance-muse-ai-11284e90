@@ -50,3 +50,12 @@ export function safeFormulaResults(raw: unknown): SafeFormulaResult[] {
 }
 
 export const safeWord = (value: unknown): string | null => cleanText(value, 40);
+
+// The address on a quiz session was typed by a visitor. Only one plain address
+// may be used as a recipient: no lists, display names or header tricks.
+export function safeRecipient(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const email = value.trim().toLowerCase();
+  if (email.length > 255) return null;
+  return /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email) ? email : null;
+}
