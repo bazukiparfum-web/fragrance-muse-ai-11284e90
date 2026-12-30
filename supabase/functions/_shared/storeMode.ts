@@ -6,4 +6,4 @@
  * This is the single value to flip when UPI is ready: the website and the
  * Magic Checkout backend both read it from here.
  */
-export const PRE_UPI_MODE = true;
+export const PRE_UPI_MODE = false;

@@ -21,4 +21,7 @@ describe("checkout pause until UPI is live", () => {
   it("opens checkout for everything once the pause is switched off", () => {
     expect(isCheckoutPaused([line(["car-freshener"]), line([], "Room Freshener")], false)).toBe(false);
   });
+  it("keeps car and room freshener checkout open with the live-payments default", () => {
+    expect(isCheckoutPaused([line(["car-freshener"]), line([], "Room Freshener")])).toBe(false);
+  });
 });
