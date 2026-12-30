@@ -10,7 +10,7 @@ import { useCartSync } from "@/hooks/useCartSync";
 import ScrollToTop from "./components/ScrollToTop";
 import ConsentManager from "./components/consent/ConsentManager";
 import NotifyMeDialog from "./components/store/NotifyMeDialog";
-import { diffuserHomeTarget } from "./lib/domainHomeRedirects";
+import { domainHomeTarget } from "./lib/domainHomeRedirects";
 
 // Entry routes stay eager so first paint never waits on a second request.
 import Index from "./pages/Index";
@@ -90,11 +90,11 @@ const RouteFallback = () => (
   <div className="min-h-screen" style={{ backgroundColor: "#0A0805" }} aria-busy="true" />
 );
 
-// The 360aroma domain opens straight on the diffuser collection; every other
+// The 360aroma domain opens straight on the business page; every other
 // host keeps the normal home page.
 const HomeRoute = () => {
   const { pathname } = useLocation();
-  const target = diffuserHomeTarget(window.location.hostname, pathname);
+  const target = domainHomeTarget(window.location.hostname, pathname);
   return target ? <Navigate to={target} replace /> : <Index />;
 };
 

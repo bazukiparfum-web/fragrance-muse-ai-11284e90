@@ -1,18 +1,17 @@
-// Hosts whose home page should open the diffuser collection directly.
-const DIFFUSER_HOME_HOSTS = new Set([
-  "bazuki360aroma.com",
-  "www.bazuki360aroma.com",
+// Hosts whose bare home page should open a specific page directly.
+const DOMAIN_HOME_TARGETS = new Map([
+  ["bazuki360aroma.com", "/business"],
+  ["www.bazuki360aroma.com", "/business"],
 ]);
-
-export const DIFFUSER_HOME_PATH = "/shop/diffusers";
 
 /**
  * Returns the path to send this visitor to, or null when the normal home page
  * should render. Only the bare home page on the listed hosts is redirected.
  */
-export function diffuserHomeTarget(hostname: string, pathname: string): string | null {
+export function domainHomeTarget(hostname: string, pathname: string): string | null {
   const host = hostname.toLowerCase().replace(/:\d+$/, "");
-  if (!DIFFUSER_HOME_HOSTS.has(host)) return null;
+  const target = DOMAIN_HOME_TARGETS.get(host);
+  if (!target) return null;
   if (pathname !== "/" && pathname !== "") return null;
-  return DIFFUSER_HOME_PATH;
+  return target;
 }
