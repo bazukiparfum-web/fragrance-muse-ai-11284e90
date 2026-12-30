@@ -1,5 +1,24 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+// The website no longer calls this function (quiz matches come from
+// create-custom-scent). It spends AI credits, so only admins may run it.
+async function isAdminCaller(req: Request): Promise<boolean> {
+  const authHeader = req.headers.get('Authorization') ?? '';
+  if (!authHeader.startsWith('Bearer ')) return false;
+  const url = Deno.env.get('SUPABASE_URL') ?? '';
+  const userClient = createClient(url, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data, error } = await userClient.auth.getClaims(authHeader.slice(7));
+  const userId = data?.claims?.sub;
+  if (error || !userId) return false;
+  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
+  const { data: role } = await admin
+    .from('user_roles').select('role').eq('user_id', userId).eq('role', 'admin').maybeSingle();
+  return !!role;
+}
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -252,6 +271,13 @@ function mutateDuplicates(recs: any[], userFamily: string) {
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  if (!(await isAdminCaller(req))) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 
   try {
