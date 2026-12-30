@@ -36,6 +36,13 @@
       "when": 1798552238123,
       "tag": "0004_create_upi_notify_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798643158837,
+      "tag": "0005_create_magic_orders",
+      "breakpoints": true
     }
   ]
 }

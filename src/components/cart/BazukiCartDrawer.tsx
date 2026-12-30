@@ -3,6 +3,8 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Minus, Plus, X, Loader2, ShoppingBag, AlertCircle } from "lucide-react";
 import { useCartStore } from "@/stores/cartStore";
 import { useCheckoutRedirect } from "@/hooks/useCheckoutRedirect";
+import { useMagicCheckout } from "@/hooks/useMagicCheckout";
+import MagicPaymentPending from "@/components/cart/MagicPaymentPending";
 import CheckoutLoadingOverlay from "@/components/checkout/CheckoutLoadingOverlay";
 import WhatsAppCaptureField, {
   isValidWhatsApp,
@@ -31,7 +33,10 @@ export default function BazukiCartDrawer() {
   const getCheckoutUrl = useCartStore((s) => s.getCheckoutUrl);
   const cartId = useCartStore((s) => s.cartId);
 
+  const openDrawer = useCartStore((s) => s.openDrawer);
+
   const { launchCheckout, isLaunching, isError, error, fallbackUrl, retry, reset } = useCheckoutRedirect();
+  const magic = useMagicCheckout();
 
   const [wa, setWa] = useState<WhatsAppValue>(() => {
     try {
@@ -66,12 +71,9 @@ export default function BazukiCartDrawer() {
   const hasOtherProducts = checkoutPaused && paused.length < items.length;
   const openNotify = useNotifyStore((s) => s.openNotify);
 
-  const doCheckoutLaunch = () => {
-    // Checkout stays closed while the cart holds a car or room freshener.
-    if (checkoutPaused) return;
-    const url = getCheckoutUrl();
-    // Fire-and-forget opt-in save — must NOT be awaited, or the browser drops
-    // the user gesture and blocks the checkout window.
+  // Fire-and-forget opt-in save — must NOT be awaited, or the browser drops
+  // the user gesture and blocks the checkout window.
+  const saveOptin = () => {
     if (waValid) {
       supabase.functions
         .invoke("whatsapp-optin", {
@@ -84,13 +86,39 @@ export default function BazukiCartDrawer() {
         })
         .catch((e) => console.error("whatsapp-optin save failed", e));
     }
+  };
+
+  const doCheckoutLaunch = () => {
+    // Checkout stays closed while the cart holds a car or room freshener.
+    if (checkoutPaused) return;
+    const url = getCheckoutUrl();
+    saveOptin();
     const launched = launchCheckout(url, doCheckoutLaunch);
     if (launched) closeDrawer();
   };
 
   const handleCheckout = () => {
     if (checkoutPaused || !waValid) return;
-    doCheckoutLaunch();
+    if (!magic.ready) {
+      doCheckoutLaunch();
+      return;
+    }
+    // Razorpay Magic Checkout. Shopify checkout stays the fallback for anything that fails before payment.
+    saveOptin();
+    void magic.start({
+      cartId,
+      checkoutUrl: getCheckoutUrl(),
+      lines: items.map((item) => ({
+        variantId: item.variantId,
+        title: item.product?.node?.title ?? "",
+        amount: item.price.amount,
+        currencyCode: item.price.currencyCode,
+        quantity: item.quantity,
+      })),
+      // The cart drawer would trap clicks meant for the Razorpay window.
+      onOpen: closeDrawer,
+      onDismiss: openDrawer,
+    });
   };
 
 
@@ -265,7 +293,30 @@ export default function BazukiCartDrawer() {
                 </div>
               )}
 
-              {!checkoutPaused && <WhatsAppCaptureField value={wa} onChange={setWa} disabled={isLaunching} compact />}
+              {!checkoutPaused && <WhatsAppCaptureField value={wa} onChange={setWa} disabled={isLaunching || magic.isBusy} compact />}
+
+              {!checkoutPaused && (magic.manualUrl || magic.error) && (
+                <div
+                  role="alert"
+                  className="rounded-md px-3 py-2 text-[12px]"
+                  style={{ border: "1px solid rgba(201,168,76,0.3)", backgroundColor: "rgba(201,168,76,0.06)", color: "#F5F0E8" }}
+                >
+                  {magic.manualUrl ? (
+                    <a
+                      href={magic.manualUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={magic.clearManualUrl}
+                      className="underline hover:no-underline"
+                      style={{ color: GOLD }}
+                    >
+                      Continue to secure checkout
+                    </a>
+                  ) : (
+                    magic.error
+                  )}
+                </div>
+              )}
 
               {!checkoutPaused && isError && (
                 <div
@@ -314,12 +365,12 @@ export default function BazukiCartDrawer() {
               ) : (
               <button
                 onClick={handleCheckout}
-                disabled={items.length === 0 || isLoading || isSyncing || isLaunching || !waValid}
+                disabled={items.length === 0 || isLoading || isSyncing || isLaunching || magic.isBusy || !waValid}
                 className="w-full h-[52px] rounded-full text-[12px] font-medium uppercase tracking-[0.14em] transition-opacity hover:opacity-90 disabled:opacity-50 flex items-center justify-center"
                 style={{ backgroundColor: GOLD, color: "#000" }}
                 title={!waValid ? "Enter your WhatsApp number and consent to continue" : undefined}
               >
-                {isLoading || isSyncing || isLaunching ? (
+                {isLoading || isSyncing || isLaunching || magic.isBusy ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   "Secure Checkout"
@@ -343,6 +394,12 @@ export default function BazukiCartDrawer() {
         error={isError ? error : undefined}
         onRetry={isError ? retry : undefined}
         onClose={isError ? reset : undefined}
+      />
+      <MagicPaymentPending
+        status={magic.status}
+        paymentId={magic.payment?.razorpay_payment_id}
+        orderStatusUrl={magic.orderStatusUrl}
+        onRetry={magic.retryConfirm}
       />
     </Sheet>
   );

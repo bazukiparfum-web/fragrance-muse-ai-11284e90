@@ -530,6 +530,49 @@ export type Database = {
         }
         Relationships: []
       }
+      magic_orders: {
+        Row: {
+          cart_id: string
+          created_at: string
+          id: string
+          order_status_url: string | null
+          razorpay_order_id: string
+          razorpay_payment_id: string | null
+          result: Json | null
+          shopify_checkout_id: string | null
+          shopify_order_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cart_id: string
+          created_at?: string
+          id?: string
+          order_status_url?: string | null
+          razorpay_order_id: string
+          razorpay_payment_id?: string | null
+          result?: Json | null
+          shopify_checkout_id?: string | null
+          shopify_order_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          cart_id?: string
+          created_at?: string
+          id?: string
+          order_status_url?: string | null
+          razorpay_order_id?: string
+          razorpay_payment_id?: string | null
+          result?: Json | null
+          shopify_checkout_id?: string | null
+          shopify_order_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       order_events: {
         Row: {
           created_at: string
