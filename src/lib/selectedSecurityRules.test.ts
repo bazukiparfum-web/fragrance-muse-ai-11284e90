@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { unpaidGiftCardState } from '../../supabase/functions/purchase-gift-card/rules';
 import { referralDiscountAmount } from '../../supabase/functions/create-referral-discount/rules';
 import { buildQuizAnalytics, safeGroups } from '../../supabase/functions/get-quiz-analytics/rules';
+import { orderHasPhone } from '../../supabase/functions/whatsapp-optin/rules';
 import { safeFormulaResults } from '../../supabase/functions/_shared/quizEmailData';
 
 describe('earned referral discounts', () => {
@@ -53,5 +54,17 @@ describe('public quiz comparison statistics', () => {
     const out = buildQuizAnalytics(many, { personalityTraits: { shy: 9 } });
     expect(out.totalResponses).toBe(20);
     expect(out.personalityTraits).toEqual([{ trait: 'Shy', average: 5, yourValue: 9 }]);
+  });
+});
+
+describe('WhatsApp notes on Shopify orders', () => {
+  const order = { shipping_address: { phone: '098765 43210' }, customer: { phone: null } };
+  it('allows a note when the number is already on the order', () => {
+    expect(orderHasPhone(order, '+919876543210')).toBe(true);
+  });
+  it('refuses a number that is not on the order', () => {
+    expect(orderHasPhone(order, '+919999999999')).toBe(false);
+    expect(orderHasPhone({}, '+919876543210')).toBe(false);
+    expect(orderHasPhone({ phone: '' }, '')).toBe(false);
   });
 });

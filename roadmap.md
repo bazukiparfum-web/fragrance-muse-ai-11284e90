@@ -38,3 +38,6 @@
 - [x] Share-image generator accepts internal calls only.
 - [x] Zuki chat access — owner decided guests keep access (no sign-in).
 - [ ] Quiz email recipients — awaits approval to require a verified account email for immediate and follow-up emails.
+- [x] WhatsApp notes reach a Shopify order only when the number is already on that order.
+- [ ] WhatsApp opt-in saving fails for every cart and order (database rejects the save; 0 opt-ins recorded) — awaits owner go-ahead to repair.
+- [ ] Order-match step after checkout can still add a saved opt-in to any order number — awaits owner go-ahead.

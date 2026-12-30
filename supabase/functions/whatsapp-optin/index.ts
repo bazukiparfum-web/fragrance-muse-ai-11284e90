@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3.23.8";
+import { orderHasPhone } from "./rules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,7 +13,7 @@ const BodySchema = z.object({
   phone: z.string().min(6).max(20),
   consent: z.boolean(),
   cartId: z.string().nullable().optional(),
-  orderNumber: z.string().nullable().optional(),
+  orderNumber: z.string().regex(/^#?[A-Za-z0-9-]{1,20}$/).nullable().optional(),
   source: z.enum(["cart_drawer", "order_confirmation"]),
 });
 
@@ -51,7 +52,9 @@ async function attachShopifyOrderNote(
     if (!listRes.ok) return { orderId: null, status: "failed", error: `list_${listRes.status}` };
     const listJson = await listRes.json();
     const order = listJson?.orders?.[0];
-    if (!order?.id) return { orderId: null, status: "failed", error: "order_not_found" };
+    if (!order?.id || order.name !== name) return { orderId: null, status: "failed", error: "order_not_found" };
+    // Only the person whose number is on the order may add a note to it.
+    if (!orderHasPhone(order, phone)) return { orderId: null, status: "skipped", error: "phone_not_on_order" };
 
     const existingNote: string = order.note || "";
     const tag = `WhatsApp opt-in: ${phone} (consent: ${consent ? "yes" : "no"})`;
