@@ -105,8 +105,9 @@ serve(async (req) => {
       );
     }
 
-    // Claim the reward exactly once: only a reward that is still pending and unused
-    // can be completed. A repeated or parallel request matches no row and stops here,
+    // Claim the reward exactly once: only the referee's own discount reward that has
+    // not been tied to an order yet can be completed. (The referrer reward created
+    // below carries no referee discount, so it can never be used to repeat this.) A repeated or parallel request matches no row and stops here,
     // so the referrer reward and the uses count below run once per referral.
     const { data: claimed, error: updateError } = await supabase
       .from('referral_rewards')
@@ -118,7 +119,7 @@ serve(async (req) => {
       })
       .eq('id', referralRewardId)
       .eq('referee_id', callerId)
-      .eq('status', 'pending')
+      .gt('referee_discount_amount', 0)
       .is('referee_order_id', null)
       .select('id');
 
