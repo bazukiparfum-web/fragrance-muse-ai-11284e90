@@ -37,6 +37,15 @@ async function generateImage(prompt: string, model: string): Promise<string | nu
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
+  // Internal only: share-quiz-result calls this with the backend's own key.
+  // Image generation spends AI credits, so no browser may trigger it.
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!serviceKey || req.headers.get('Authorization') !== `Bearer ${serviceKey}`) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
   try {
     const { shareId } = await req.json();
     if (!shareId) {
