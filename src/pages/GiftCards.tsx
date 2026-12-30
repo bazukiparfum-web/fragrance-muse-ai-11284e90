@@ -58,7 +58,7 @@ const GiftCards = () => {
           <div className="grid md:grid-cols-3 gap-8 mt-10">
             {[
               { n: "01", t: "Choose & personalize", d: "Pick a tier, write a message, preview the card." },
-              { n: "02", t: "Send instantly or ship", d: "Email delivery in seconds, or a physical card by post." },
+              { n: "02", t: "Confirm payment", d: "The card is issued by email or shipped after payment is confirmed." },
               { n: "03", t: "They craft their scent", d: "They take the AI quiz and receive a fragrance made for them." },
             ].map((s) => (
               <div key={s.n} className="text-center">

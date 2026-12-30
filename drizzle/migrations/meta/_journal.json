@@ -43,6 +43,13 @@
       "when": 1798643158837,
       "tag": "0005_create_magic_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798646917890,
+      "tag": "0006_remove_direct_inserts_for_gift_cards_and_referral_rewards",
+      "breakpoints": true
     }
   ]
 }

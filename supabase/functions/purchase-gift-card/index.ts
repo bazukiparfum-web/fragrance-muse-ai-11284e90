@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.78.0";
+import { unpaidGiftCardState } from "./rules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -83,7 +84,7 @@ Deno.serve(async (req) => {
         code,
         tier,
         amount_inr: amount,
-        balance_inr: 0,
+        ...unpaidGiftCardState(),
         delivery_type,
         recipient_name,
         sender_name,
@@ -94,7 +95,7 @@ Deno.serve(async (req) => {
         // No payment has been taken here, so the card is only a request. It carries
         // no spendable balance and cannot be redeemed until an admin activates it
         // after payment is confirmed.
-        status: "pending_payment",
+
       })
       .select()
       .single();

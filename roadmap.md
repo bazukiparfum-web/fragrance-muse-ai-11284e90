@@ -28,3 +28,11 @@
 - [x] Cart: fresheners can be added, checkout replaced by "Notify me when UPI is live"; no COD wording.
 - [x] Sign-ups saved to a separate list with owner email, shown in admin Waitlist tab; Meta Lead event.
 - [ ] When UPI is live: set `PRE_UPI_MODE = false`, run one test order, message the notify list.
+
+## Selected security fixes
+- [x] Owner-only account deletion uses the sign-in identity rather than profile email.
+- [x] Referral discounts require completed rewards, are capped at ₹100, and direct reward inserts are blocked.
+- [x] Gift card requests stay unpaid with zero balance; direct customer inserts are blocked.
+- [x] Quiz follow-up scheduler uses managed authentication.
+- [ ] AI quiz and Zuki access — awaits approval to require sign-in rather than allow guests.
+- [ ] Quiz email recipients — awaits approval to require a verified account email for immediate and follow-up emails.

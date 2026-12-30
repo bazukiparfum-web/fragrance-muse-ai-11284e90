@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { referralDiscountAmount } from './rules.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -7,7 +8,7 @@ const corsHeaders = {
 
 const SHOPIFY_STORE_DOMAIN = 'fragrance-muse-ai-vq4z1.myshopify.com';
 const SHOPIFY_API_VERSION = '2025-07';
-const MAX_REFERRAL_DISCOUNT_INR = 100;
+
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -90,7 +91,7 @@ Deno.serve(async (req) => {
     const storedAmount = isReferrer
       ? reward.referrer_discount_amount
       : reward.referee_discount_amount;
-    const discountAmount = Math.min(Number(storedAmount), MAX_REFERRAL_DISCOUNT_INR);
+    const discountAmount = referralDiscountAmount(reward.status, storedAmount);
     if (!Number.isFinite(discountAmount) || discountAmount <= 0) {
       return new Response(
         JSON.stringify({ error: 'No discount available for this reward' }),

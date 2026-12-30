@@ -306,7 +306,7 @@ const StepDetails = ({
             Where should we send it?
           </h3>
           <p className="text-sm text-muted-foreground mt-1">
-            We'll email the gift card immediately after checkout.
+            The gift card is emailed after payment is confirmed.
           </p>
         </div>
         <div className="space-y-2">
@@ -391,7 +391,7 @@ const StepCheckout = ({
       </div>
     </div>
     <p className="text-xs text-muted-foreground text-center">
-      We'll email your account address to complete payment. The gift card is issued once payment is confirmed.
+      No payment is taken here. Your request stays pending until Bazuki confirms payment.
     </p>
   </div>
 );
@@ -417,7 +417,7 @@ const SuccessScreen = ({
     <div>
       <h3 className="font-cormorant text-3xl text-primary-foreground">Request received ✨</h3>
       <p className="text-sm text-muted-foreground mt-2">
-        We'll email your account address to complete payment.{" "}
+        No payment has been taken. Your gift card stays pending until payment is confirmed.{" "}
         {form.delivery_type === "digital"
           ? `${form.recipient_name} gets the gift card by email once payment is confirmed.`
           : `${form.recipient_name}'s gift card ships once payment is confirmed.`}
