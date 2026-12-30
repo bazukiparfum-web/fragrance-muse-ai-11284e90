@@ -35,5 +35,6 @@
 - [x] Gift card requests stay unpaid with zero balance; direct customer inserts are blocked.
 - [x] Quiz follow-up scheduler uses managed authentication.
 - [x] Old AI recommendation service (unused by the website) is admin-only.
-- [ ] Zuki chat access — awaits approval to require sign-in rather than allow guests.
+- [x] Share-image generator accepts internal calls only.
+- [x] Zuki chat access — owner decided guests keep access (no sign-in).
 - [ ] Quiz email recipients — awaits approval to require a verified account email for immediate and follow-up emails.
