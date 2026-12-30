@@ -39,7 +39,16 @@ serve(async (req) => {
       });
     }
 
-    const { orderId, referralRewardId } = await req.json();
+    const body = await req.json().catch(() => null);
+    const orderId = body?.orderId;
+    const referralRewardId = body?.referralRewardId;
+    const isUuid = (v: unknown) =>
+      typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+    if (!isUuid(orderId) || !isUuid(referralRewardId)) {
+      return new Response(JSON.stringify({ error: 'Invalid request' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
     // Never trust a client-supplied user id
     const userId = callerId;
 
@@ -96,8 +105,10 @@ serve(async (req) => {
       );
     }
 
-    // Mark referee's discount as used and complete the reward
-    const { error: updateError } = await supabase
+    // Claim the reward exactly once: only a reward that is still pending and unused
+    // can be completed. A repeated or parallel request matches no row and stops here,
+    // so the referrer reward and the uses count below run once per referral.
+    const { data: claimed, error: updateError } = await supabase
       .from('referral_rewards')
       .update({
         status: 'completed',
@@ -105,9 +116,21 @@ serve(async (req) => {
         referee_order_id: orderId,
         completed_at: new Date().toISOString(),
       })
-      .eq('id', referralRewardId);
+      .eq('id', referralRewardId)
+      .eq('referee_id', callerId)
+      .eq('status', 'pending')
+      .is('referee_order_id', null)
+      .select('id');
 
     if (updateError) throw updateError;
+
+    if (!claimed || claimed.length === 0) {
+      console.log('Referral reward already processed, skipping');
+      return new Response(
+        JSON.stringify({ success: false, message: 'Referral reward already processed' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Create a new reward for the referrer (their discount)
     const { error: referrerRewardError } = await supabase
