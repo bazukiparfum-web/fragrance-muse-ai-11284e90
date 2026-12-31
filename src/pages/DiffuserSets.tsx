@@ -11,6 +11,7 @@ import {
 } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import { shownDiffusers, carDiffuserOffer } from "@/lib/diffuserFocus";
+import fragranceKitAsset from "@/assets/bazuki-diffuser-fragrance-kit.png.asset.json";
 
 type P = ShopifyProduct;
 const money = (n: number, c = "INR") =>
@@ -111,6 +112,18 @@ const DiffuserSets = () => {
                   <div className="mt-6 border-t border-primary/20 pt-5">
                     <h3 className="flex items-center gap-2 font-semibold"><Gift className="h-5 w-5 text-primary" aria-hidden />Complimentary five-fragrance kit</h3>
                     <p className="mt-2 text-sm text-muted-foreground">Included with the car diffuser offer — no need to buy these oils separately.</p>
+                    <figure className="mt-4 overflow-hidden rounded-lg border border-primary/20">
+                      <img
+                        src={fragranceKitAsset.url}
+                        alt="Complimentary Bazuki fragrance kit with Musk, Aurora, Atlanta, Palladium and Oud, five 15 ml bottles with their box"
+                        width={1043}
+                        height={768}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-auto w-full"
+                      />
+                      <figcaption className="bg-background/50 px-4 py-3 text-sm text-primary">Your complimentary kit · Included with the car diffuser offer</figcaption>
+                    </figure>
                     <ul className="mt-4 flex flex-wrap gap-2" aria-label="Included fragrances">
                       {["Musk", "Aurora", "Atlanta", "Palladium", "Oud"].map((name) => <li key={name} className="rounded-full border border-primary/20 bg-background/50 px-3 py-1.5 text-sm">{name}</li>)}
                     </ul>
