@@ -79,6 +79,7 @@
 - [x] Review the supplied 24–31 December visitor snapshot and recommend a next growth action; do not activate ads.
 
 ## Instagram promotion and private ads dashboard
-- [ ] Prepare the approved-video Reel caption, Story instructions and separate tracked offer links.
-- [ ] Build owner-only /admin/ads and live Meta reporting with protected 15-minute caching.
-- [ ] Verify report calculations, access controls, filters, phone layout and live offer links.
+- [x] Prepare the approved-video Reel caption, Story instructions and separate tracked offer links; guide saved in the existing campaign collection.
+- [x] Build owner-only /admin/ads and live Meta reporting with protected 15-minute caching; verified owner page and live reports, other-admin endpoint 403 and signed-out endpoint 401.
+- [x] Verify report calculations, access controls, filters, phone layout and live offer links without payment. Purchase reporting remains unavailable, not zero.
+- [ ] Owner to publish the dashboard and manually post the prepared Instagram Reel/Story.
