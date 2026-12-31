@@ -47,7 +47,7 @@
 - [x] Quiz result email goes to one plain address only (no lists or header tricks).
 - [ ] Quiz email recipients — awaits owner's choice: sign-in only (verified account email), keep guests with a per-address limit, or keep as is. All addresses captured so far are guests.
 - [x] WhatsApp notes reach a Shopify order only when the number is already on that order.
-- [ ] WhatsApp opt-in saving fails for every cart and order (database rejects the save; 0 opt-ins recorded) — awaits owner go-ahead to repair.
+- [ ] WhatsApp monitoring fix approved: repair unique rules, normalize order keys, atomically merge cart/order preferences; verify real saves and checkout, clean test rows.
 - [ ] Order-match step after checkout can still add a saved opt-in to any order number — awaits owner go-ahead.
 
 ## Homepage opening redesign

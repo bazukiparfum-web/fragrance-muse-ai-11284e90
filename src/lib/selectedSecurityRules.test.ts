@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { unpaidGiftCardState } from '../../supabase/functions/purchase-gift-card/rules';
 import { referralDiscountAmount } from '../../supabase/functions/create-referral-discount/rules';
 import { buildQuizAnalytics, safeGroups } from '../../supabase/functions/get-quiz-analytics/rules';
+import { normalizeOrderNumber } from '../../supabase/functions/_shared/whatsappOptin';
 import { orderHasPhone } from '../../supabase/functions/whatsapp-optin/rules';
 import { checkCode } from '../../supabase/functions/quiz-session-api/rules';
 import { safeFormulaResults, safeRecipient, verifiedRecipient } from '../../supabase/functions/_shared/quizEmailData';
@@ -101,5 +102,13 @@ describe('quiz emails only go to confirmed addresses', () => {
   it('rejects the right code after 15 minutes or 5 wrong tries', () => {
     expect(checkCode({ ...stored, email_code_expires_at: '2026-12-31T09:59:00Z' }, 'h', now)).toBe('expired');
     expect(checkCode({ ...stored, email_code_attempts: 5 }, 'h', now)).toBe('locked');
+  });
+});
+
+describe('WhatsApp order-number keys', () => {
+  it('treats a hash-prefixed and plain order number as the same order', () => {
+    expect(normalizeOrderNumber('#1234')).toBe('1234');
+    expect(normalizeOrderNumber('1234')).toBe('1234');
+    expect(normalizeOrderNumber('#TEST-123')).toBe('TEST-123');
   });
 });

@@ -1,16 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3.23.8";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { normalizeOrderNumber } from "../_shared/whatsappOptin.ts";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const BodySchema = z.object({
   cartId: z.string().min(1),
-  orderNumber: z.string().min(1),
+  orderNumber: z.string().regex(/^#?[A-Za-z0-9-]{1,20}$/),
 });
 
 async function attachShopifyOrderNote(
@@ -69,18 +64,18 @@ Deno.serve(async (req) => {
       status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-  const { cartId, orderNumber } = parsed.data;
+  const { cartId } = parsed.data;
+  const orderNumber = normalizeOrderNumber(parsed.data.orderNumber);
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
 
-  const { data: row, error } = await supabase
-    .from("whatsapp_optins")
-    .select("id, phone, consent, shopify_order_number")
-    .eq("cart_id", cartId)
-    .maybeSingle();
+  // Link atomically; an existing confirmation preference takes precedence.
+  const { data: row, error } = await supabase.rpc("link_whatsapp_optin_order", {
+    p_cart_id: cartId, p_order_number: orderNumber,
+  });
 
   if (error) {
     return new Response(JSON.stringify({ ok: false, error: "db_error" }), {
@@ -94,16 +89,20 @@ Deno.serve(async (req) => {
   }
 
   const attach = await attachShopifyOrderNote(orderNumber, row.phone, row.consent);
-  await supabase
+  const { error: updateError } = await supabase
     .from("whatsapp_optins")
     .update({
-      shopify_order_number: orderNumber,
       shopify_order_id: attach.orderId,
       shopify_note_status: attach.status,
       updated_at: new Date().toISOString(),
     })
     .eq("id", row.id);
 
+  if (updateError) {
+    return new Response(JSON.stringify({ ok: false, error: "db_error" }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
   return new Response(JSON.stringify({ ok: true, found: true, status: attach.status }), {
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });

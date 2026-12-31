@@ -1,13 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3.23.8";
 import { orderHasPhone } from "./rules.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { normalizeOrderNumber } from "../_shared/whatsappOptin.ts";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const BodySchema = z.object({
   phone: z.string().min(6).max(20),
@@ -103,7 +98,8 @@ Deno.serve(async (req) => {
     );
   }
 
-  const { phone, consent, cartId, orderNumber, source } = parsed.data;
+  const { phone, consent, cartId, source } = parsed.data;
+  const orderNumber = parsed.data.orderNumber ? normalizeOrderNumber(parsed.data.orderNumber) : null;
   const normalized = normalizePhone(phone);
   if (!normalized) {
     return new Response(JSON.stringify({ ok: false, error: "invalid_phone" }), {
