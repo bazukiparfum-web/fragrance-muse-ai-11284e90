@@ -53,3 +53,8 @@
 ## Homepage opening redesign
 - [x] Apply text-left, bottles-right layout, raised quiz action, mobile reassurance and header fit.
 - [x] Verified seven desktop/tablet/phone sizes, quiz and collection links, compact menu, search/cart opening, image loading, reduced motion and simulated banner clearance; 85 tests pass. Existing localhost Magic config CORS warning and whole-page overflow outside the opening were not changed.
+
+## Razorpay Magic Checkout for everyone
+- [x] Switch turned on for all shoppers (owner's decision); Shopify checkout stays the fallback before payment, COD stays rejected.
+- [x] Live site check: car freshener cart → Secure Checkout opens the Razorpay window with the right item and ₹299. No payment made.
+- [ ] One real paid order to confirm the Shopify order is created after payment — needs the owner to pay.
