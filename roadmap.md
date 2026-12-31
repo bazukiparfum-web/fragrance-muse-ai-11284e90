@@ -65,3 +65,4 @@
 - [ ] Ad set targeting Tier 1/metro cities of India (owner changed from Gujarat towns), FB + IG.
 - [ ] Ads using the owner's own photos/video — waiting for uploads; publish the page change first.
 - [ ] Research Aeromé (Indian diffuser brand) for positioning and ad ideas.
+- [ ] Coupon NEWYEAR2027: 20% off the car diffuser only, with a free 5-fragrance kit — create in Shopify, show on the ad page and in the ads.
