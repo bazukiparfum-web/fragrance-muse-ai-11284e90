@@ -62,4 +62,6 @@
 ## Car diffuser Meta campaign
 - [x] Paused campaign `120251507496200553` created: website visits, ₹300/day (owner confirmed).
 - [x] Ad visitors see only the car diffuser via `?diffuser=bazuki-car-aroma-diffuser&only=1` (owner's choice).
-- [ ] Ad set (same 12 Gujarat towns, FB + IG) and ads — need the page change published first so the ad link shows the focused page.
+- [ ] Ad set targeting Tier 1/metro cities of India (owner changed from Gujarat towns), FB + IG.
+- [ ] Ads using the owner's own photos/video — waiting for uploads; publish the page change first.
+- [ ] Research Aeromé (Indian diffuser brand) for positioning and ad ideas.
