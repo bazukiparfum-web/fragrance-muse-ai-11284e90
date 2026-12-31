@@ -221,30 +221,39 @@ export const touchSessionLastSeen = async (sessionId: string): Promise<void> => 
   } catch {}
 };
 
-export const updateSessionEmail = async (
+export type EmailCodeResult = { ok: true; email?: string } | { ok: false; reason: string };
+
+// Step 1: ask for a one-time code to be sent to the typed address.
+export const requestSessionEmailCode = async (
   sessionId: string,
-  email: string,
-  extra?: { name?: string; phone?: string }
-): Promise<boolean> => {
+  email: string
+): Promise<EmailCodeResult> => {
   try {
-    const { error } = await supabase.functions.invoke('quiz-session-api', {
-      body: {
-        operation: 'updateEmail',
-        session_id: sessionId,
-        email,
-        name: extra?.name,
-        phone: extra?.phone,
-      },
+    const { data, error } = await supabase.functions.invoke('quiz-session-api', {
+      body: { operation: 'requestEmailCode', session_id: sessionId, email },
     });
-    if (error) {
-      console.warn('[quizSession] email update failed', error);
-      return false;
-    }
-    updateLocalStorageEmail(email);
-    return true;
-  } catch (e) {
-    console.warn('[quizSession] email update error', e);
-    return false;
+    if (error || !data) return { ok: false, reason: 'failed' };
+    return data.ok ? { ok: true } : { ok: false, reason: data.reason ?? 'failed' };
+  } catch {
+    return { ok: false, reason: 'failed' };
+  }
+};
+
+// Step 2: the code proves the address belongs to the visitor.
+export const confirmSessionEmailCode = async (
+  sessionId: string,
+  code: string
+): Promise<EmailCodeResult> => {
+  try {
+    const { data, error } = await supabase.functions.invoke('quiz-session-api', {
+      body: { operation: 'confirmEmailCode', session_id: sessionId, code },
+    });
+    if (error || !data) return { ok: false, reason: 'failed' };
+    if (!data.ok) return { ok: false, reason: data.reason ?? 'failed' };
+    if (data.email) updateLocalStorageEmail(data.email);
+    return { ok: true, email: data.email };
+  } catch {
+    return { ok: false, reason: 'failed' };
   }
 };
 

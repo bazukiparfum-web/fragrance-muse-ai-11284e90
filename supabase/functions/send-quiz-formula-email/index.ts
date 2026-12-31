@@ -1,12 +1,12 @@
-// Sends the immediate "your formula" email after a visitor saves their quiz
-// result email. The recipient is never taken from the request body — it is read
-// from the quiz session row, so this endpoint cannot be used to mail arbitrary
-// addresses.
+// Sends the immediate "your formula" email. The recipient is never taken from
+// the request: it is the session's address, and only once its owner confirmed it
+// with the one-time code (see quiz-session-api), so this endpoint cannot be used
+// to mail addresses someone merely typed in.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendTemplateEmailLogged } from '../_shared/transactional-email-templates/send-and-log.ts'
-import { safeFormulaResults, safeRecipient } from '../_shared/quizEmailData.ts'
+import { safeFormulaResults, verifiedRecipient } from '../_shared/quizEmailData.ts'
 
 const json = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
 
   const { data: session, error: lookupError } = await supabase
     .from('quiz_sessions')
-    .select('session_id, email, formula_results')
+    .select('session_id, email, email_verified_at, formula_results')
     .eq('session_id', sessionId)
     .maybeSingle()
 
@@ -49,12 +49,10 @@ Deno.serve(async (req) => {
     console.error('Failed to load quiz session', lookupError)
     return json({ error: 'Failed to load session' }, 500)
   }
-  if (!session?.email) {
-    return json({ error: 'No email saved for this session' }, 404)
-  }
-  const recipient = safeRecipient(session.email)
+  // Only an address its owner confirmed with the one-time code is ever mailed.
+  const recipient = verifiedRecipient(session)
   if (!recipient) {
-    return json({ error: 'The saved email address is not valid' }, 400)
+    return json({ error: 'No confirmed email for this session' }, 403)
   }
 
   // The visitor's browser wrote these results, so only short plain names and

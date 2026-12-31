@@ -3,7 +3,8 @@ import { unpaidGiftCardState } from '../../supabase/functions/purchase-gift-card
 import { referralDiscountAmount } from '../../supabase/functions/create-referral-discount/rules';
 import { buildQuizAnalytics, safeGroups } from '../../supabase/functions/get-quiz-analytics/rules';
 import { orderHasPhone } from '../../supabase/functions/whatsapp-optin/rules';
-import { safeFormulaResults, safeRecipient } from '../../supabase/functions/_shared/quizEmailData';
+import { checkCode } from '../../supabase/functions/quiz-session-api/rules';
+import { safeFormulaResults, safeRecipient, verifiedRecipient } from '../../supabase/functions/_shared/quizEmailData';
 
 describe('earned referral discounts', () => {
   it('does not give pending rewards a discount', () => {
@@ -79,5 +80,26 @@ describe('quiz email recipients', () => {
     expect(safeRecipient('a@x.com\nBcc: b@y.com')).toBeNull();
     expect(safeRecipient('not-an-email')).toBeNull();
     expect(safeRecipient(null)).toBeNull();
+  });
+});
+
+describe('quiz emails only go to confirmed addresses', () => {
+  it('never mails an address that was only typed in', () => {
+    expect(verifiedRecipient({ email: 'a@example.com', email_verified_at: null })).toBeNull();
+    expect(verifiedRecipient({ email: 'a@example.com' })).toBeNull();
+  });
+  it('mails an address once its owner confirmed it', () => {
+    expect(verifiedRecipient({ email: 'A@Example.com', email_verified_at: '2026-12-31T00:00:00Z' })).toBe('a@example.com');
+  });
+  const now = new Date('2026-12-31T10:00:00Z');
+  const stored = { pending_email: 'a@example.com', email_code_hash: 'h', email_code_expires_at: '2026-12-31T10:10:00Z', email_code_attempts: 0 };
+  it('accepts only the right code', () => {
+    expect(checkCode(stored, 'h', now)).toBe('ok');
+    expect(checkCode(stored, 'x', now)).toBe('wrong');
+    expect(checkCode(null, 'h', now)).toBe('none');
+  });
+  it('rejects the right code after 15 minutes or 5 wrong tries', () => {
+    expect(checkCode({ ...stored, email_code_expires_at: '2026-12-31T09:59:00Z' }, 'h', now)).toBe('expired');
+    expect(checkCode({ ...stored, email_code_attempts: 5 }, 'h', now)).toBe('locked');
   });
 });

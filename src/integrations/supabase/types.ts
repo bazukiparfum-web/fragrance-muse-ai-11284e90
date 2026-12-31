@@ -1204,6 +1204,10 @@ export type Database = {
           created_at: string
           customer_profile: NonNullable<Json>
           email: string | null
+          email_code_attempts: number
+          email_code_expires_at: string | null
+          email_code_hash: string | null
+          email_verified_at: string | null
           expires_at: string
           formula_results: NonNullable<Json>
           id: string
@@ -1211,6 +1215,7 @@ export type Database = {
           last_seen_at: string | null
           name: string | null
           order_value: number | null
+          pending_email: string | null
           phone: string | null
           quiz_answers: NonNullable<Json>
           quiz_type: string | null
@@ -1233,6 +1238,10 @@ export type Database = {
           created_at?: string
           customer_profile?: NonNullable<Json>
           email?: string | null
+          email_code_attempts?: number
+          email_code_expires_at?: string | null
+          email_code_hash?: string | null
+          email_verified_at?: string | null
           expires_at?: string
           formula_results?: NonNullable<Json>
           id?: string
@@ -1240,6 +1249,7 @@ export type Database = {
           last_seen_at?: string | null
           name?: string | null
           order_value?: number | null
+          pending_email?: string | null
           phone?: string | null
           quiz_answers?: NonNullable<Json>
           quiz_type?: string | null
@@ -1261,6 +1271,10 @@ export type Database = {
           created_at?: string
           customer_profile?: NonNullable<Json>
           email?: string | null
+          email_code_attempts?: number
+          email_code_expires_at?: string | null
+          email_code_hash?: string | null
+          email_verified_at?: string | null
           expires_at?: string
           formula_results?: NonNullable<Json>
           id?: string
@@ -1268,6 +1282,7 @@ export type Database = {
           last_seen_at?: string | null
           name?: string | null
           order_value?: number | null
+          pending_email?: string | null
           phone?: string | null
           quiz_answers?: NonNullable<Json>
           quiz_type?: string | null

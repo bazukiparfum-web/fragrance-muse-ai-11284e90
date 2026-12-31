@@ -5,6 +5,25 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { z } from "npm:zod@3.23.8";
+import { sendTemplateEmailLogged } from "../_shared/transactional-email-templates/send-and-log.ts";
+import { safeRecipient } from "../_shared/quizEmailData.ts";
+import { checkCode, CODE_TTL_MS, PRIVATE_SESSION_FIELDS } from "./rules.ts";
+
+// The stored code is keyed with a server-only secret, so it cannot be guessed
+// from the session ID alone.
+async function codeHash(sessionId: string, code: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${sessionId}:${code}`));
+  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0");
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_JSON_BYTES = 100_000;
@@ -71,6 +90,7 @@ serve(async (req) => {
         .gt("expires_at", new Date().toISOString())
         .maybeSingle();
       if (error) return json({ error: error.message }, 400);
+      if (data) for (const f of PRIVATE_SESSION_FIELDS) delete (data as Record<string, unknown>)[f];
       return json({ data });
     }
 
@@ -114,35 +134,96 @@ serve(async (req) => {
       return json({ ok: true });
     }
 
-    if (operation === "updateEmail") {
-      const { email, name, phone } = body ?? {};
-      if (!email || typeof email !== "string") {
-        return json({ error: "email required" }, 400);
-      }
-      const { data: existing } = await admin
+    // Step 1: the visitor types an address. Nothing is saved as the session's
+    // email yet; the address only receives a one-time code.
+    if (operation === "requestEmailCode") {
+      const email = safeRecipient(body?.email);
+      if (!email) return json({ ok: false, reason: "invalid_email" });
+      const now = new Date();
+      const { data: session } = await admin
         .from("quiz_sessions")
-        .select("customer_profile")
+        .select("id")
         .eq("session_id", session_id)
+        .gt("expires_at", now.toISOString())
         .maybeSingle();
-      const merged = {
-        ...(existing?.customer_profile ?? {}),
-        email,
-        ...(name ? { name } : {}),
-        ...(phone ? { phone } : {}),
-      };
-      const update: Record<string, unknown> = {
-        email,
-        customer_profile: merged,
-        last_seen_at: new Date().toISOString(),
-      };
-      if (name) update.name = name;
-      if (phone) update.phone = phone;
+      if (!session) return json({ ok: false, reason: "no_session" });
+
+      // One live code per address: repeated requests cannot flood an inbox.
+      const { data: live } = await admin
+        .from("quiz_sessions")
+        .select("id")
+        .eq("pending_email", email)
+        .gt("email_code_expires_at", now.toISOString())
+        .limit(1);
+      if (live && live.length > 0) return json({ ok: false, reason: "code_already_sent" });
+
+      const code = newCode();
       const { error } = await admin
         .from("quiz_sessions")
-        .update(update)
-        .eq("session_id", session_id);
-      if (error) return json({ error: error.message }, 400);
+        .update({
+          pending_email: email,
+          email_code_hash: await codeHash(session_id, code),
+          email_code_expires_at: new Date(now.getTime() + CODE_TTL_MS).toISOString(),
+          email_code_attempts: 0,
+          last_seen_at: now.toISOString(),
+        })
+        .eq("id", session.id);
+      if (error) return json({ error: "Could not save" }, 500);
+
+      const clearCode = () => admin.from("quiz_sessions").update({
+        pending_email: null, email_code_hash: null, email_code_expires_at: null,
+      }).eq("id", session.id);
+      try {
+        const result = await sendTemplateEmailLogged(admin, "quiz-email-code", email, {
+          templateData: { code },
+        });
+        if (!result.sent) {
+          await clearCode();
+          return json({ ok: false, reason: "cannot_send" });
+        }
+      } catch (e) {
+        console.error("code email failed", e);
+        await clearCode();
+        return json({ ok: false, reason: "cannot_send" });
+      }
       return json({ ok: true });
+    }
+
+    // Step 2: the right code proves the visitor owns the address; only then does
+    // it become the session's email and eligible for quiz emails.
+    if (operation === "confirmEmailCode") {
+      const code = typeof body?.code === "string" ? body.code.trim() : "";
+      if (!/^\d{6}$/.test(code)) return json({ ok: false, reason: "wrong" });
+      const { data: session } = await admin
+        .from("quiz_sessions")
+        .select("id, customer_profile, pending_email, email_code_hash, email_code_expires_at, email_code_attempts")
+        .eq("session_id", session_id)
+        .maybeSingle();
+      const verdict = checkCode(session, await codeHash(session_id, code), new Date());
+      if (verdict === "wrong") {
+        await admin.from("quiz_sessions")
+          .update({ email_code_attempts: (session!.email_code_attempts ?? 0) + 1 })
+          .eq("id", session!.id);
+      }
+      if (verdict !== "ok") return json({ ok: false, reason: verdict });
+
+      const email = session!.pending_email as string;
+      const nowIso = new Date().toISOString();
+      const { error } = await admin
+        .from("quiz_sessions")
+        .update({
+          email,
+          email_verified_at: nowIso,
+          customer_profile: { ...(session!.customer_profile ?? {}), email },
+          pending_email: null,
+          email_code_hash: null,
+          email_code_expires_at: null,
+          email_code_attempts: 0,
+          last_seen_at: nowIso,
+        })
+        .eq("id", session!.id);
+      if (error) return json({ error: "Could not save" }, 500);
+      return json({ ok: true, email });
     }
 
     if (operation === "markConverted") {

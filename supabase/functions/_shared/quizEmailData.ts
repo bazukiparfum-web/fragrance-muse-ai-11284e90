@@ -59,3 +59,12 @@ export function safeRecipient(value: unknown): string | null {
   if (email.length > 255) return null;
   return /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email) ? email : null;
 }
+
+// A quiz email may only go to an address its owner confirmed with the one-time
+// code. An address that was merely typed in is never used as a recipient.
+export function verifiedRecipient(
+  session: { email?: unknown; email_verified_at?: unknown } | null | undefined,
+): string | null {
+  if (!session?.email_verified_at) return null;
+  return safeRecipient(session.email);
+}

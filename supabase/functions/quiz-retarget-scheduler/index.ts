@@ -8,7 +8,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2.39.0'
 import { sendTemplateEmailLogged } from '../_shared/transactional-email-templates/send-and-log.ts'
 import { authenticateCronRequest } from '../_shared/cron-auth.ts'
-import { safeFormulaResults, safeWord } from '../_shared/quizEmailData.ts'
+import { safeFormulaResults, safeWord, verifiedRecipient } from '../_shared/quizEmailData.ts'
 
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -44,8 +44,10 @@ Deno.serve(async (req) => {
   try {
     const { data: rows, error } = await supabase
       .from('quiz_sessions')
-      .select('id, session_id, email, completed_at, retarget_count, last_retargeted_at, formula_results, customer_profile')
+      .select('id, session_id, email, email_verified_at, completed_at, retarget_count, last_retargeted_at, formula_results, customer_profile')
       .not('email', 'is', null)
+      // Follow-ups go only to addresses their owner confirmed.
+      .not('email_verified_at', 'is', null)
       .eq('converted', false)
       .gt('expires_at', nowIso)
       .lt('retarget_count', STEPS.length + 1)
@@ -67,6 +69,8 @@ Deno.serve(async (req) => {
       const nextStepIndex = row.retarget_count // 0-based; first step is day1
       const step = STEPS[nextStepIndex]
       if (!step) continue
+      const recipient = verifiedRecipient(row)
+      if (!recipient) continue
       if (daysSince < step.day) continue
 
       const results = safeFormulaResults(row.formula_results)
@@ -80,7 +84,7 @@ Deno.serve(async (req) => {
       }
 
       try {
-        const result = await sendTemplateEmailLogged(supabase, step.template, row.email, {
+        const result = await sendTemplateEmailLogged(supabase, step.template, recipient, {
           idempotencyKey: `${step.template}-${row.session_id}`,
           templateData,
         })
