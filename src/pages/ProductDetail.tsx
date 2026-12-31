@@ -331,7 +331,7 @@ export default function ProductDetail() {
         <CollectionAmbience particleCount={20} />
       </div>
 
-      <main className="container relative z-10 mx-auto px-4 lg:px-8 py-10">
+      <main className="container relative z-10 mx-auto px-4 pb-10 pt-24 md:pt-28 lg:px-8">
         <Link
           to="/collection"
           className="inline-flex items-center gap-2 text-gold hover:text-gold-strong text-sm font-medium mb-8 transition-colors"
