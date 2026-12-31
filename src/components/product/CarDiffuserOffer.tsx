@@ -2,12 +2,12 @@ import { useState } from "react";
 import { Copy, Gift } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { carDiffuserOffer } from "@/lib/diffuserFocus";
+import { carDiffuserOffer, KIT_FRAGRANCES, toggleKitFragrance } from "@/lib/diffuserFocus";
 import fragranceKitAsset from "@/assets/bazuki-diffuser-fragrance-kit.png.asset.json";
 
 const money = (n: number, c: string) => new Intl.NumberFormat("en-IN", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
 
-export default function CarDiffuserOffer({ handle, price, currency, className = "" }: { handle?: string; price: number; currency: string; className?: string }) {
+export default function CarDiffuserOffer({ handle, price, currency, className = "", selectedFragrances, onFragrancesChange }: { handle?: string; price: number; currency: string; className?: string; selectedFragrances: string[]; onFragrancesChange: (selected: string[]) => void }) {
   const [codeCopied, setCodeCopied] = useState(false);
   const offer = carDiffuserOffer(handle, price);
   const copyCode = async () => {
@@ -37,7 +37,7 @@ export default function CarDiffuserOffer({ handle, price, currency, className = 
       <p className="mt-3 text-sm">Apply this code in Razorpay checkout. Discount applies only to the car diffuser, not additional paid oils.</p>
       <div className="mt-6 border-t border-primary/20 pt-5">
         <h3 className="flex items-center gap-2 font-semibold"><Gift className="h-5 w-5 text-primary" aria-hidden />Complimentary five-fragrance kit</h3>
-        <p className="mt-2 text-sm text-muted-foreground">Included with the car diffuser offer — no need to buy these oils separately.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Choose any five different fragrances for your complimentary kit. The original five are selected below — swap them to make your own combo.</p>
         <figure className="mt-4 overflow-hidden rounded-lg border border-primary/20">
           <img
             src={fragranceKitAsset.url}
@@ -48,11 +48,24 @@ export default function CarDiffuserOffer({ handle, price, currency, className = 
             decoding="async"
             className="h-auto w-full"
           />
-          <figcaption className="bg-background/50 px-4 py-3 text-sm text-primary">Your complimentary kit · Included with the car diffuser offer</figcaption>
+          <figcaption className="bg-background/50 px-4 py-3 text-sm text-primary">Kit shown for illustration · Your bottles match your selected fragrances</figcaption>
         </figure>
-        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Included fragrances">
-          {["Musk", "Aurora", "Atlanta", "Palladium", "Oud"].map((name) => <li key={name} className="rounded-full border border-primary/20 bg-background/50 px-3 py-1.5 text-sm">{name}</li>)}
-        </ul>
+        <fieldset className="mt-5" aria-describedby="kit-selection-status">
+          <legend className="font-semibold">Choose your five fragrances</legend>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {KIT_FRAGRANCES.map((name) => {
+              const checked = selectedFragrances.includes(name);
+              const disabled = !checked && selectedFragrances.length >= 5;
+              return (
+                <label key={name} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${checked ? "border-primary bg-primary/10" : "border-border bg-background/50"} ${disabled ? "opacity-50" : ""}`}>
+                  <input type="checkbox" checked={checked} disabled={disabled} onChange={() => onFragrancesChange(toggleKitFragrance(selectedFragrances, name))} className="h-4 w-4 shrink-0 accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" />
+                  {name}
+                </label>
+              );
+            })}
+          </div>
+          <p id="kit-selection-status" role="status" className="mt-3 text-sm text-primary">{selectedFragrances.length} of 5 selected{selectedFragrances.length === 5 ? " — deselect one to swap a fragrance." : " — choose five to add your diffuser to cart."}</p>
+        </fieldset>
         <p className="mt-3 text-sm text-muted-foreground">15 ml each · 5 bottles · 75 ml total</p>
       </div>
     </section>

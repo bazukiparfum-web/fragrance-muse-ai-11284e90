@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { matchingCartLine } from './cartLineIdentity';
 
 // Shopify Storefront API Configuration
 export const SHOPIFY_API_VERSION = '2026-10';
@@ -134,7 +135,7 @@ export const CART_LINES_ADD_MUTATION = `
     cartLinesAdd(cartId: $cartId, lines: $lines) {
       cart {
         id
-        lines(first: 100) { edges { node { id merchandise { ... on ProductVariant { id } } } } }
+        lines(first: 100) { edges { node { id attributes { key value } merchandise { ... on ProductVariant { id } } } } }
       }
       userErrors { field message }
     }
@@ -317,12 +318,10 @@ export async function addLineToShopifyCart(cartId: string, item: CartItemInput):
     return { success: false };
   }
 
-  // When attributes are present, Shopify may return multiple lines for the same variant.
-  // Pick the newest line for our variant (last edge) so the lineId maps to the just-added line.
+  // Match the full combo, not an arbitrary line for the same product variant.
   const lines = data?.data?.cartLinesAdd?.cart?.lines?.edges || [];
-  const matching = lines.filter((l: any) => l.node.merchandise.id === item.variantId);
-  const newLine = matching[matching.length - 1];
-  return { success: true, lineId: newLine?.node?.id };
+  const newLine = matchingCartLine(lines, item.variantId, item.attributes);
+  return { success: !!newLine, lineId: newLine?.node.id };
 }
 
 export async function updateShopifyCartLine(cartId: string, lineId: string, quantity: number): Promise<{ success: boolean; cartNotFound?: boolean }> {

@@ -30,7 +30,7 @@ import QuizCTABanner from '@/components/product/QuizCTABanner';
 import RelatedProducts from '@/components/product/RelatedProducts';
 import SimilarMoodCarousel from '@/components/product/SimilarMoodCarousel';
 import CarDiffuserOffer from '@/components/product/CarDiffuserOffer';
-import { allowsProductEngraving } from '@/lib/diffuserFocus';
+import { allowsProductEngraving, carDiffuserOffer, DEFAULT_KIT_FRAGRANCES, isValidFragranceKit, fragranceKitAttributes } from '@/lib/diffuserFocus';
 
 import customAiFragranceImage from '@/assets/custom-ai-fragrance.jpg';
 
@@ -84,6 +84,7 @@ export default function ProductDetail() {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const [kitFragrances, setKitFragrances] = useState<string[]>([...DEFAULT_KIT_FRAGRANCES]);
   const [addStatus, setAddStatus] = useState<'idle' | 'adding' | 'added' | 'error'>('idle');
   const [buyStatus, setBuyStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [qtyPulse, setQtyPulse] = useState(false);
@@ -151,6 +152,9 @@ export default function ProductDetail() {
     ?? product?.priceRange.minVariantPrice.amount
     ?? '0';
 
+  const needsKitSelection = !!carDiffuserOffer(product?.handle, parseFloat(priceAmount));
+  const kitReady = !needsKitSelection || isValidFragranceKit(kitFragrances);
+
   const notes = useMemo(() => parseNotesFromDescription(product?.description), [product?.description]);
   const hasNotes = notes.top.length + notes.heart.length + notes.base.length > 0;
 
@@ -205,7 +209,7 @@ export default function ProductDetail() {
 
   const handleAddToCart = async () => {
     if (!product || !selectedVariant || addStatus === 'adding') return;
-    if (!validateEngraving()) return;
+    if (!kitReady || !validateEngraving()) return;
     setAddStatus('adding');
     const ok = await addItem({
       product: { node: product } as ShopifyProduct,
@@ -214,7 +218,7 @@ export default function ProductDetail() {
       price: selectedVariant.price,
       quantity,
       selectedOptions: selectedVariant.selectedOptions || [],
-      attributes: buildEngravingAttrs(),
+      attributes: [...(buildEngravingAttrs() ?? []), ...fragranceKitAttributes(product.handle, kitFragrances)],
     });
     if (ok) {
       setAddStatus('added');
@@ -228,7 +232,7 @@ export default function ProductDetail() {
 
   const handleBuyNow = async () => {
     if (!product || !selectedVariant || buyStatus === 'loading') return;
-    if (!validateEngraving()) return;
+    if (!kitReady || !validateEngraving()) return;
     setBuyStatus('loading');
     const ok = await addItem({
       product: { node: product } as ShopifyProduct,
@@ -237,7 +241,7 @@ export default function ProductDetail() {
       price: selectedVariant.price,
       quantity,
       selectedOptions: selectedVariant.selectedOptions || [],
-      attributes: buildEngravingAttrs(),
+      attributes: [...(buildEngravingAttrs() ?? []), ...fragranceKitAttributes(product.handle, kitFragrances)],
     });
     if (ok) {
       // Checkout stays closed while the cart holds a car or room freshener.
@@ -517,7 +521,7 @@ export default function ProductDetail() {
               </div>
             </div>
 
-            <CarDiffuserOffer handle={product.handle} price={parseFloat(priceAmount)} currency={currency} className="mb-6" />
+            <CarDiffuserOffer handle={product.handle} price={parseFloat(priceAmount)} currency={currency} className="mb-6" selectedFragrances={kitFragrances} onFragrancesChange={setKitFragrances} />
 
             {/* Perfume-only engraving panel */}
             {allowsEngraving && <EngravingPanel
@@ -537,7 +541,7 @@ export default function ProductDetail() {
                   <span tabIndex={isOutOfStock ? 0 : -1} className="block mb-3">
                     <Button
                       onClick={() => { triggerAddShimmer(); handleAddToCart(); }}
-                      disabled={isOutOfStock || addStatus === 'adding'}
+                      disabled={isOutOfStock || !kitReady || addStatus === 'adding'}
                       aria-describedby={stockMessage ? 'stock-helper' : undefined}
                       className={cn(
                         'pdp-cta-gold w-full rounded-lg font-semibold uppercase tracking-[0.12em] text-[13px]',
@@ -586,7 +590,7 @@ export default function ProductDetail() {
                   <span tabIndex={isOutOfStock ? 0 : -1} className="block">
                     <Button
                       onClick={handleBuyNow}
-                      disabled={isOutOfStock || buyStatus === 'loading' || isLaunching}
+                      disabled={isOutOfStock || !kitReady || buyStatus === 'loading' || isLaunching}
                       aria-describedby={stockMessage ? 'stock-helper' : undefined}
                       variant="outline"
                       className="pdp-cta-ghost w-full rounded-lg font-semibold uppercase tracking-[0.12em] text-[13px]"

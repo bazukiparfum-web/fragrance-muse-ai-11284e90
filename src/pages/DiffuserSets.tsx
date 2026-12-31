@@ -10,7 +10,7 @@ import {
   fetchShopifyProducts, DIFFUSER_FAMILY_QUERY, isDiffuserProduct, matchingOils, type ShopifyProduct,
 } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
-import { shownDiffusers, carDiffuserOffer } from "@/lib/diffuserFocus";
+import { shownDiffusers, carDiffuserOffer, DEFAULT_KIT_FRAGRANCES, isValidFragranceKit, fragranceKitAttributes } from "@/lib/diffuserFocus";
 import CarDiffuserOffer from "@/components/product/CarDiffuserOffer";
 
 type P = ShopifyProduct;
@@ -27,6 +27,7 @@ const DiffuserSets = () => {
   const [all, setAll] = useState<P[]>([]);
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState<Record<string, number>>({});
+  const [kitFragrances, setKitFragrances] = useState<string[]>([...DEFAULT_KIT_FRAGRANCES]);
   const [adding, setAdding] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
   const openDrawer = useCartStore((s) => s.openDrawer);
@@ -52,14 +53,14 @@ const DiffuserSets = () => {
   const step = (id: string, d: number) => setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(10, (q[id] ?? 0) + d)) }));
 
   const addSet = async () => {
-    if (!selected) return;
+    if (!selected || (offer && !isValidFragranceKit(kitFragrances))) return;
     setAdding(true);
     const lines: Array<[P, number]> = [[selected, 1], ...chosenOils.map((o) => [o, qty[o.node.id]] as [P, number])];
     let ok = true;
     for (const [p, q] of lines) {
       const v = p.node.variants.edges[0]?.node;
       if (!v) continue;
-      ok = (await addItem({ product: p, variantId: v.id, variantTitle: v.title, price: v.price, quantity: q, selectedOptions: v.selectedOptions ?? [] })) && ok;
+      ok = (await addItem({ product: p, variantId: v.id, variantTitle: v.title, price: v.price, quantity: q, selectedOptions: v.selectedOptions ?? [], attributes: fragranceKitAttributes(p.node.handle, kitFragrances) })) && ok;
     }
     setAdding(false);
     if (ok) { toast.success("Your set is in the cart", { position: "top-center" }); openDrawer(); }
@@ -84,7 +85,7 @@ const DiffuserSets = () => {
           <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
             <div className="space-y-12">
               {offer && (
-                <CarDiffuserOffer handle={selected?.node.handle} price={priceOf(selected!)} currency={currency} />
+                <CarDiffuserOffer handle={selected?.node.handle} price={priceOf(selected!)} currency={currency} selectedFragrances={kitFragrances} onFragrancesChange={setKitFragrances} />
               )}
               <section aria-labelledby="step1">
                 <h2 id="step1" className="font-display text-xl mb-4">{focused ? "Your diffuser" : "1. Pick your diffuser"}</h2>
@@ -149,11 +150,11 @@ const DiffuserSets = () => {
                   <span className="text-sm text-muted-foreground lg:text-base lg:text-foreground">Total</span>
                   <span className="block font-semibold text-lg">{money(total, currency)}</span>
                 </div>
-                <Button onClick={addSet} disabled={!selected || adding} className="lg:w-full" size="lg">
+                <Button onClick={addSet} disabled={!selected || adding || (!!offer && !isValidFragranceKit(kitFragrances))} className="lg:w-full" size="lg">
                   {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : focused ? "Add to cart & checkout" : "Add set to cart & checkout"}
                 </Button>
               </div>
-              {offer && <p className="mt-3 pr-16 lg:pr-0 text-xs text-primary">NEWYEAR2027: 20% off in Razorpay + free kit. Total shown before code.</p>}
+              {offer && <p className="mt-3 pr-16 lg:pr-0 text-xs text-primary">NEWYEAR2027: 20% off in Razorpay + your selected free kit. Total shown before code.</p>}
               <p className="mt-2 pr-16 lg:pr-0 text-xs text-muted-foreground">Prices include GST. Shipping calculated at checkout.</p>
               <p className="hidden lg:block mt-3 text-xs text-muted-foreground">One checkout, one delivery — your whole set ships together.</p>
             </aside>

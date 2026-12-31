@@ -72,3 +72,8 @@
 ## Car diffuser product page consistency
 - [x] Share NEWYEAR2027 offer and confirmed kit photo across both diffuser pages; hide diffuser engraving without changing perfume engraving.
 - [x] Verified desktop/phone offer, loaded kit photo, code copying, unchanged ₹5,310 cart price and perfume engraving; 100 tests pass. No checkout/payment attempted; existing localhost Razorpay warning unchanged.
+
+## Current requests
+- [x] Add Coffee, Peach, Arabian Tonka and Tangerine; shoppers choose exactly five different kit fragrances on both car diffuser pages.
+- [x] Carry kit choices into the Shopify cart; verified desktop/phone selection limits, Add to Cart and Buy Now, separate combos and independent quantities without payment. All 107 tests pass. Existing localhost payment-config warning unchanged.
+- [x] Review the supplied 24–31 December visitor snapshot and recommend a next growth action; do not activate ads.

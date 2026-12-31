@@ -172,6 +172,7 @@ export default function BazukiCartDrawer() {
                     ? item.variantTitle
                     : item.selectedOptions.map((o) => o.value).filter(v => v !== "Default Title").join(" • ");
                 const lineTotal = parseFloat(item.price.amount) * item.quantity;
+                const kitDetails = item.attributes?.find((a) => a.key === 'Complimentary fragrance kit')?.value;
                 const engravingText = item.attributes?.find((a) => a.key === '_Engraving Text')?.value;
                 const engravingStyle = item.attributes?.find((a) => a.key === '_Engraving Style')?.value;
                 const rowKey = item.lineId ?? item.variantId;
@@ -201,6 +202,7 @@ export default function BazukiCartDrawer() {
                       {variantLabel && (
                         <p className="text-cream-muted text-xs mt-0.5 truncate">{variantLabel}</p>
                       )}
+                      {kitDetails && <p className="mt-1 text-xs text-cream-muted">Complimentary kit: {kitDetails}</p>}
                       {engravingText && (
                         <p
                           className="text-[12px] italic mt-0.5 truncate"
