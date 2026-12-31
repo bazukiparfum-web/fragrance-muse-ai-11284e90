@@ -62,7 +62,7 @@
 ## Car diffuser Meta campaign
 - [x] Paused campaign `120251507496200553` created: website visits, ₹300/day (owner confirmed).
 - [x] Ad visitors see only the car diffuser via `?diffuser=bazuki-car-aroma-diffuser&only=1` (owner's choice).
-- [ ] Ad set targeting Tier 1/metro cities of India (owner changed from Gujarat towns), FB + IG.
+- [x] Ad set `120251507579520553`: Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, Gurugram, Noida; FB + IG; paused, verified.
 - [ ] Ads using the owner's own photos/video — waiting for uploads; publish the page change first.
-- [ ] Research Aeromé (Indian diffuser brand) for positioning and ad ideas.
-- [ ] Coupon NEWYEAR2027: 20% off the car diffuser only, with a free 5-fragrance kit — create in Shopify, show on the ad page and in the ads.
+- [x] Aeromé research saved in Files: official car page, product pages, bounded public-library sample and India search estimates; no matched ad performance verified.
+- [ ] Coupon NEWYEAR2027: owner chose Razorpay code. Waiting for setup and no-charge verification of 20% on the car diffuser only; free 5-fragrance kit promised by owner.
