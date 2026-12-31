@@ -1,5 +1,10 @@
 # Roadmap
 
+## GST-inclusive pricing
+- [ ] Owner: save Shopify's “Include sales tax in product price and shipping rate” setting; keep taxable products' Charge tax enabled and existing prices/shipping unchanged.
+- [ ] After owner confirmation: update GST-inclusive labels across product pages/cards and the Shopify cart.
+- [ ] After the setting is saved: verify fresh Shopify and available Magic checkouts across product ranges and mixed carts without payment; the supplied ₹299 item plus ₹80 shipping should total ₹379.
+
 - [ ] Remove Coming Soon page (restore `/` to homepage, remove route/imports, fix robots.txt + index.html canonical)
 - [ ] Start email-sending update (user consent given)
 
