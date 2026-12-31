@@ -49,3 +49,7 @@
 - [x] WhatsApp notes reach a Shopify order only when the number is already on that order.
 - [ ] WhatsApp opt-in saving fails for every cart and order (database rejects the save; 0 opt-ins recorded) — awaits owner go-ahead to repair.
 - [ ] Order-match step after checkout can still add a saved opt-in to any order number — awaits owner go-ahead.
+
+## Homepage opening redesign
+- [x] Apply text-left, bottles-right layout, raised quiz action, mobile reassurance and header fit.
+- [x] Verified seven desktop/tablet/phone sizes, quiz and collection links, compact menu, search/cart opening, image loading, reduced motion and simulated banner clearance; 85 tests pass. Existing localhost Magic config CORS warning and whole-page overflow outside the opening were not changed.

@@ -3977,3 +3977,90 @@ html { scroll-behavior: auto; }
     animation: none !important;
   }
 }
+
+/* Homepage campaign: a single composition, with action-first reading order. */
+@layer components {
+  .hero-section {
+    --hero-bg: 36 33% 3%;
+    --hero-ivory: 37 39% 94%;
+    --hero-body: 40 18% 74%;
+    --hero-teal: 186 80% 40%;
+    --hero-amber: 39 62% 53%;
+    --hero-violet: 272 42% 64%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: min(850px, 100svh);
+    padding: calc(var(--bz-banner-h, 0px) + 120px) clamp(24px, 5vw, 80px) 84px;
+    overflow: hidden;
+    background: hsl(var(--hero-bg));
+    -webkit-text-size-adjust: 100%;
+  }
+  .hero-content { width: 100%; max-width: 1320px; margin: auto; display: grid; grid-template-columns: minmax(0, 0.45fr) minmax(0, 0.55fr); align-items: center; gap: clamp(20px, 3vw, 48px); }
+  .hero-copy { position: relative; z-index: 4; }
+  .hero-eyebrow { margin-bottom: 24px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; line-height: 1.7; letter-spacing: .22em; text-transform: uppercase; color: hsl(var(--bz-gold)); }
+  .hero-headline { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: clamp(44px, 4.5vw, 68px); font-weight: 400; line-height: 1.04; letter-spacing: -.025em; color: hsl(var(--hero-ivory)); text-wrap: balance; }
+  .hero-headline .it { display: block; font-style: italic; margin-top: 8px; }
+  .hero-subtext { max-width: 390px; margin: 24px 0 0; font: 400 16px/1.75 'Inter', sans-serif; color: hsl(var(--hero-body)); }
+  .hero-cta-row { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; margin-top: 32px; }
+  .hero-cta-primary-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .hero-cta-primary { display: inline-flex; align-items: center; justify-content: center; gap: 24px; min-height: 52px; padding: 16px 30px; border-radius: 3px; background: hsl(var(--bz-gold)); color: hsl(var(--hero-bg)); font: 600 12px/1.4 'Inter', sans-serif; letter-spacing: .14em; text-transform: uppercase; transition: transform 250ms ease-out, filter 250ms ease-out; }
+  .hero-cta-primary:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .hero-quiz-mobile { display: none; }
+  .quiz-reassurance { margin: 0; font: 400 12px/1.7 'Inter', sans-serif; color: hsl(var(--hero-body)); }
+  .hero-cta-secondary { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: hsl(var(--bz-gold)); font: 500 11px/1.5 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .16em; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: hsl(var(--bz-gold) / .35); }
+  .hero-cta-primary:focus-visible, .hero-cta-secondary:focus-visible { outline: 2px solid hsl(var(--bz-cream)); outline-offset: 6px; }
+  .hero-visual { position: relative; min-width: 0; isolation: isolate; background: hsl(var(--hero-bg)); }
+  .hero-visual::before { content: ''; position: absolute; inset: -8%; background: radial-gradient(ellipse at 50% 50%, hsl(var(--hero-teal) / .09), transparent 65%); z-index: -1; pointer-events: none; }
+  .bottles-row { display: flex; align-items: flex-end; justify-content: center; width: 100%; padding-bottom: 38px; }
+  .bottle-card { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; flex-shrink: 0; }
+  .bottle-card.center { width: 44%; max-width: 280px; z-index: 3; }
+  .bottle-card.side { width: 32%; max-width: 195px; margin-bottom: -24px; z-index: 2; }
+  .bottle-card.left { margin-right: -5%; }
+  .bottle-card.right { margin-left: -5%; }
+  .bottle-img-wrap { width: 100%; aspect-ratio: 2 / 3; position: relative; }
+  .bottle-photo { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; opacity: 0; transition: opacity 400ms ease-out; mix-blend-mode: screen; mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, hsl(var(--hero-bg)) 65%, transparent 100%); }
+  .bottle-photo.is-loaded { opacity: 1; }
+  .bottle-card.left .bottle-photo { filter: hue-rotate(-110deg) saturate(1.3) brightness(.85); }
+  .bottle-card.right .bottle-photo { filter: hue-rotate(75deg) saturate(1.3) brightness(.85); }
+  .bottle-card.center .bottle-img-wrap { animation: heroBottleFloat 6s ease-in-out infinite; will-change: transform; }
+  .bottle-skeleton { position: absolute; inset: 0; background-size: cover; background-position: 50% 18%; filter: blur(14px); opacity: .45; transition: opacity 400ms ease-out; }
+  .bottle-skeleton.is-hidden { opacity: 0; }
+  .label-wrap { position: absolute; top: 55.5%; left: 50%; width: 34%; transform: translate(-50%, -50%) perspective(600px) rotateY(-4deg); pointer-events: none; }
+  .label-wrap svg { width: 100%; height: auto; display: block; }
+  .best-match-badge { position: absolute; bottom: calc(100% + 4px); white-space: nowrap; padding: 6px 10px; border: 1px solid hsl(var(--bz-gold) / .35); border-radius: 20px; color: hsl(var(--bz-gold)); background: hsl(var(--hero-bg)); font: 500 10px/1.5 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .bottle-name-tag { margin-top: 12px; color: hsl(var(--hero-body)); font: italic 16px/1.5 'Cormorant Garamond', serif; text-align: center; }
+  .bottle-name-tag.center { color: hsl(var(--bz-gold)); font-size: 19px; }
+  .scroll-hint { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; color: hsl(var(--hero-body)); font: 400 9px/1.5 'Inter', sans-serif; letter-spacing: .2em; }
+  @keyframes heroBottleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @media (max-width: 959px) {
+    .hero-section { min-height: auto; padding-top: calc(var(--bz-banner-h, 0px) + 112px); padding-bottom: 44px; }
+    .hero-content { grid-template-columns: minmax(0,1fr); gap: 64px; max-width: 600px; }
+    .hero-copy { text-align: center; }
+    .hero-eyebrow { margin-bottom: 18px; }
+    .hero-headline { font-size: clamp(40px, 6vw, 58px); }
+    .hero-subtext { margin: 20px auto 0; max-width: 400px; }
+    .hero-cta-row { margin-top: 24px; gap: 12px; align-items: center; }
+    .hero-cta-primary-wrap { align-items: center; }
+    .hero-quiz-desktop { display: none; }
+    .hero-quiz-mobile { display: inline-flex; }
+    .hero-visual { width: 100%; max-width: 580px; margin: auto; }
+    .scroll-hint { display: none; }
+  }
+  @media (max-width: 600px) {
+    .hero-section { padding: calc(var(--bz-banner-h, 0px) + 96px) 24px 30px; }
+    .hero-content { gap: 44px; }
+    .hero-eyebrow { font-size: 9px; letter-spacing: .16em; margin-bottom: 16px; }
+    .hero-headline { font-size: clamp(37px, 10vw, 48px); line-height: 1.08; }
+    .hero-subtext { font-size: 14px; line-height: 1.65; }
+    .quiz-reassurance { max-width: 310px; font-size: 11px; }
+    .bottle-card.side { display: none; }
+    .bottle-card.center { width: 220px; max-width: 100%; }
+    .bottles-row { padding-bottom: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-section .bottle-img-wrap { animation: none !important; }
+    .hero-section .bottle-photo, .hero-section .bottle-skeleton, .hero-section .hero-cta-primary { transition: none !important; }
+    .hero-section .hero-cta-primary:hover { transform: none; }
+  }
+}

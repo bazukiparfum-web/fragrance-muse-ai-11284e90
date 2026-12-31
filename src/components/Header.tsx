@@ -105,7 +105,7 @@ const Header = () => {
           borderBottom: scrolled ? `1px solid ${GOLD}1A` : '1px solid transparent',
         }}
       >
-        <div className="container mx-auto px-6 h-16 md:h-20 flex items-center justify-between">
+        <div className="container mx-auto px-5 h-16 md:h-20 gap-6 flex items-center justify-between">
           {/* Logo */}
           <Link
             to="/"
@@ -117,7 +117,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop nav links */}
-          <nav className="hidden xl:flex items-center gap-4 2xl:gap-6">
+          <nav className="hidden min-[1440px]:flex items-center gap-4 min-[1680px]:gap-6">
             {NAV_LINKS.map((link) => {
               const active = isActive(link.path);
               return (
@@ -200,7 +200,7 @@ const Header = () => {
             {/* CTA */}
             <Link
               to="/shop/quiz"
-              className="hidden 2xl:inline-flex items-center px-5 py-2 rounded-full text-[11px] uppercase font-semibold transition-all duration-200 ease-out hover:scale-[1.02]"
+              className="hidden min-[1680px]:inline-flex items-center px-5 py-2 rounded-full text-[11px] uppercase font-semibold transition-all duration-200 ease-out hover:scale-[1.02]"
               style={{
                 background: GOLD,
                 color: '#0A0805',
@@ -220,7 +220,7 @@ const Header = () => {
             <button
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="xl:hidden inline-flex flex-col items-end justify-center gap-[5px] w-7 h-7"
+              className="min-[1440px]:hidden inline-flex flex-col items-end justify-center gap-[5px] w-7 h-7"
             >
               <span className="block h-px w-6" style={{ backgroundColor: GOLD }} />
               <span className="block h-px w-6" style={{ backgroundColor: GOLD }} />
@@ -233,7 +233,7 @@ const Header = () => {
       {/* Mobile fullscreen menu */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-[60] xl:hidden overflow-y-auto animate-slide-in-right"
+          className="fixed inset-0 z-[60] min-[1440px]:hidden overflow-y-auto animate-slide-in-right"
           style={{ backgroundColor: BLACK }}
         >
           <div className="flex items-center justify-between px-6 h-16">
