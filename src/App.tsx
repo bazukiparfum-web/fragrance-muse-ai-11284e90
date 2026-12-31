@@ -40,6 +40,7 @@ const Shipping = lazy(() => import("./pages/legal/Shipping"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const AdminRoute = lazy(() => import("./components/AdminRoute"));
 const AdminLayout = lazy(() => import("./components/admin/AdminLayout"));
+const AdminAds = lazy(() => import("./pages/admin/AdminAds"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminNotes = lazy(() => import("./pages/admin/AdminNotes"));
 const AdminQuestions = lazy(() => import("./pages/admin/AdminQuestions"));
@@ -159,6 +160,7 @@ const AppInner = () => {
             <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
               <Route index element={<AdminDashboard />} />
               <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="ads" element={<AdminAds />} />
               <Route path="notes" element={<AdminNotes />} />
               <Route path="questions" element={<AdminQuestions />} />
               <Route path="rules" element={<AdminRules />} />

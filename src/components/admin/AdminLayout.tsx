@@ -4,6 +4,7 @@ import { AdminSidebar } from './AdminSidebar';
 
 const titles: Record<string, string> = {
   '/admin': 'Dashboard',
+  '/admin/ads': 'Ads Dashboard',
   '/admin/dashboard': 'Dashboard',
   '/admin/notes': 'Fragrance Notes',
   '/admin/ingredients': 'Ingredient Mappings',

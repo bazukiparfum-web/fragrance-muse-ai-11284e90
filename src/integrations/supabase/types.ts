@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      ads_report_caches: {
+        Row: {
+          fetched_at: string
+          report: NonNullable<Json>
+          scope_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          fetched_at?: string
+          report: NonNullable<Json>
+          scope_key: string
+        }
+        Update: {
+          fetched_at?: string
+          report?: NonNullable<Json>
+          scope_key?: string
+        }
+        Relationships: []
+      }
       cart_items: {
         Row: {
           created_at: string | null

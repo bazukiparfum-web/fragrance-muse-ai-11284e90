@@ -26,6 +26,7 @@ const Auth = () => {
   const [password, setPassword] = useState('');
   const [resetEmail, setResetEmail] = useState('');
   const [showResetDialog, setShowResetDialog] = useState(false);
+  const returnTo = searchParams.get('returnTo') === '/admin/ads' ? '/admin/ads' : '/';
   const referralCode = searchParams.get('ref');
   const [showBanner, setShowBanner] = useState(!!referralCode);
 
@@ -34,7 +35,7 @@ const Auth = () => {
     const checkAuth = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        navigate('/');
+        navigate(returnTo);
       }
     };
     checkAuth();
@@ -43,7 +44,7 @@ const Auth = () => {
     if (referralCode) {
       localStorage.setItem('pendingReferralCode', referralCode);
     }
-  }, [referralCode, navigate]);
+  }, [referralCode, navigate, returnTo]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +62,7 @@ const Auth = () => {
       await supabase.auth.getSession();
 
       toast({ title: 'Welcome back!' });
-      navigate('/');
+      navigate(returnTo);
     } catch (error: any) {
       const msg = String(error?.message || '');
       const code = String(error?.code || '').toLowerCase();

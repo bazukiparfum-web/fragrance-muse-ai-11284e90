@@ -1,3 +1,4 @@
+import { useAdsOwner } from '@/hooks/useAdsOwner';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -33,7 +34,7 @@ import {
 const groups = [
   {
     label: 'Overview',
-    items: [{ title: 'Dashboard', url: '/admin/dashboard', icon: LayoutDashboard }],
+    items: [{ title: 'Dashboard', url: '/admin/dashboard', icon: LayoutDashboard }, { title: 'Ads Dashboard', url: '/admin/ads', icon: LayoutDashboard }],
   },
   {
     label: 'Catalog',
@@ -72,6 +73,7 @@ const groups = [
 ];
 
 export function AdminSidebar() {
+  const owner = useAdsOwner();
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const location = useLocation();
@@ -84,7 +86,7 @@ export function AdminSidebar() {
             {!collapsed && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.items.map((item) => {
+                {group.items.filter(item => item.url !== "/admin/ads" || owner.data?.owner).map((item) => {
                   const active =
                     location.pathname === item.url ||
                     (item.url === '/admin/dashboard' && location.pathname === '/admin');

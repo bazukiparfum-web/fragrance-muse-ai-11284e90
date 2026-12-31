@@ -77,3 +77,8 @@
 - [x] Add Coffee, Peach, Arabian Tonka and Tangerine; shoppers choose exactly five different kit fragrances on both car diffuser pages.
 - [x] Carry kit choices into the Shopify cart; verified desktop/phone selection limits, Add to Cart and Buy Now, separate combos and independent quantities without payment. All 107 tests pass. Existing localhost payment-config warning unchanged.
 - [x] Review the supplied 24–31 December visitor snapshot and recommend a next growth action; do not activate ads.
+
+## Instagram promotion and private ads dashboard
+- [ ] Prepare the approved-video Reel caption, Story instructions and separate tracked offer links.
+- [ ] Build owner-only /admin/ads and live Meta reporting with protected 15-minute caching.
+- [ ] Verify report calculations, access controls, filters, phone layout and live offer links.

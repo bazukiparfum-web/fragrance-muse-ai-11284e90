@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, ShieldX } from 'lucide-react';
 
@@ -8,6 +8,7 @@ interface AdminRouteProps {
 }
 
 const AdminRoute = ({ children }: AdminRouteProps) => {
+  const location = useLocation();
   const [state, setState] = useState<'loading' | 'authorized' | 'unauthorized' | 'denied'>('loading');
 
   useEffect(() => {
@@ -43,7 +44,7 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
   }
 
   if (state === 'unauthorized') {
-    return <Navigate to="/auth" replace />;
+    return <Navigate to={location.pathname === "/admin/ads" ? "/auth?returnTo=%2Fadmin%2Fads" : "/auth"} replace />;
   }
 
   if (state === 'denied') {

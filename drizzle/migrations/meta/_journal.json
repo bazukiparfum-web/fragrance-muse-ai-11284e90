@@ -71,6 +71,13 @@
       "when": 1798699393897,
       "tag": "0009_atomic_whatsapp_cart_order_link",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798728792235,
+      "tag": "0010_private_ads_report_cache",
+      "breakpoints": true
     }
   ]
 }
