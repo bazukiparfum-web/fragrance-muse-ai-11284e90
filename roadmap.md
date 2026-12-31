@@ -60,6 +60,8 @@
 - [ ] One real paid order to confirm the Shopify order is created after payment — needs the owner to pay.
 
 ## Car diffuser Meta campaign
+- [x] Add the car-diffuser-only NEWYEAR2027 offer panel, after-code pricing, included 5 × 15 ml fragrance kit and checkout reminder.
+- [x] Check offer visibility on desktop/phone, copying the code, other diffuser exclusion and unchanged ₹5,310 cart pricing. 98 tests pass; no payment attempted.
 - [x] Paused campaign `120251507496200553` created: website visits, ₹300/day (owner confirmed).
 - [x] Ad visitors see only the car diffuser via `?diffuser=bazuki-car-aroma-diffuser&only=1` (owner's choice).
 - [x] Ad set `120251507579520553`: Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, Gurugram, Noida; FB + IG; paused, verified.

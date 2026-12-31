@@ -4,3 +4,10 @@ export function shownDiffusers<T extends { node: { handle: string } }>(all: T[],
   const match = all.filter((d) => d.node.handle === handle);
   return match.length ? match : all;
 }
+
+/** Display-only offer; Razorpay applies the coupon to the actual checkout. */
+export function carDiffuserOffer(handle: string | undefined, price: number) {
+  if (handle !== "bazuki-car-aroma-diffuser") return null;
+  const saving = Math.round(price * 0.2 * 100) / 100;
+  return { saving, afterCode: Math.round((price - saving) * 100) / 100 };
+}

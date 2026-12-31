@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Loader2, Minus, Plus, Check } from "lucide-react";
+import { Loader2, Minus, Plus, Check, Copy, Gift } from "lucide-react";
 import { toast } from "sonner";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -10,7 +10,7 @@ import {
   fetchShopifyProducts, DIFFUSER_FAMILY_QUERY, isDiffuserProduct, matchingOils, type ShopifyProduct,
 } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
-import { shownDiffusers } from "@/lib/diffuserFocus";
+import { shownDiffusers, carDiffuserOffer } from "@/lib/diffuserFocus";
 
 type P = ShopifyProduct;
 const money = (n: number, c = "INR") =>
@@ -27,6 +27,7 @@ const DiffuserSets = () => {
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState<Record<string, number>>({});
   const [adding, setAdding] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
   const openDrawer = useCartStore((s) => s.openDrawer);
 
@@ -45,6 +46,16 @@ const DiffuserSets = () => {
   const chosenOils = oils.filter((o) => (qty[o.node.id] ?? 0) > 0);
   const total = (selected ? priceOf(selected) : 0) + chosenOils.reduce((s, o) => s + priceOf(o) * qty[o.node.id], 0);
   const currency = selected?.node.priceRange.minVariantPrice.currencyCode ?? "INR";
+  const offer = carDiffuserOffer(selected?.node.handle, selected ? priceOf(selected) : 0);
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText("NEWYEAR2027");
+      setCodeCopied(true);
+    } catch {
+      toast.error("Couldn't copy the code. Enter NEWYEAR2027 in Razorpay checkout.");
+    }
+  };
 
   const pick = (handle: string) => { setParams({ diffuser: handle }, { replace: true }); setQty({}); };
   const step = (id: string, d: number) => setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(10, (q[id] ?? 0) + d)) }));
@@ -67,7 +78,7 @@ const DiffuserSets = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <main className="container mx-auto px-4 pt-28 pb-40 md:pb-20">
+      <main className="container mx-auto px-4 pt-28 pb-52 lg:pb-20">
         <header className="mx-auto max-w-2xl text-center mb-10">
           <p className="text-xs uppercase tracking-[0.3em] text-primary">{focused ? "Bazuki 360° Aromas" : "Build your set"}</p>
           <h1 className="mt-3 font-display text-3xl md:text-5xl">{focused && selected ? selected.node.title : <>Diffuser &amp; matching oils</>}</h1>
@@ -81,6 +92,32 @@ const DiffuserSets = () => {
         ) : (
           <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
             <div className="space-y-12">
+              {offer && (
+                <section aria-labelledby="car-offer-title" className="rounded-xl border border-primary/40 bg-gradient-to-br from-primary/10 to-card p-5 sm:p-8">
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">New year. Fresh drive.</p>
+                  <h2 id="car-offer-title" className="mt-3 font-display text-2xl sm:text-3xl">20% off + a complimentary fragrance kit</h2>
+                  <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="text-muted-foreground line-through" aria-label={`Regular price ${money(priceOf(selected!), currency)}`}>{money(priceOf(selected!), currency)}</span>
+                    <span className="text-3xl font-semibold text-primary">{money(offer.afterCode, currency)}</span>
+                    <span className="text-sm">after applying the code</span>
+                  </div>
+                  <p className="mt-2 text-sm text-muted-foreground">Save {money(offer.saving, currency)} on the car diffuser. Inclusive of GST; shipping calculated at checkout.</p>
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <code className="rounded-md border border-dashed border-primary/50 px-4 py-2 text-lg font-semibold tracking-wider text-primary">NEWYEAR2027</code>
+                    <Button variant="outline" onClick={copyCode} aria-label="Copy NEWYEAR2027 coupon code"><Copy className="mr-2 h-4 w-4" aria-hidden />Copy code</Button>
+                    <span role="status" className="text-sm text-primary">{codeCopied ? "Code copied" : ""}</span>
+                  </div>
+                  <p className="mt-3 text-sm">Apply this code in Razorpay checkout. Discount applies only to the car diffuser, not additional paid oils.</p>
+                  <div className="mt-6 border-t border-primary/20 pt-5">
+                    <h3 className="flex items-center gap-2 font-semibold"><Gift className="h-5 w-5 text-primary" aria-hidden />Complimentary five-fragrance kit</h3>
+                    <p className="mt-2 text-sm text-muted-foreground">Included with the car diffuser offer — no need to buy these oils separately.</p>
+                    <ul className="mt-4 flex flex-wrap gap-2" aria-label="Included fragrances">
+                      {["Musk", "Aurora", "Atlanta", "Palladium", "Oud"].map((name) => <li key={name} className="rounded-full border border-primary/20 bg-background/50 px-3 py-1.5 text-sm">{name}</li>)}
+                    </ul>
+                    <p className="mt-3 text-sm text-muted-foreground">15 ml each · 5 bottles · 75 ml total</p>
+                  </div>
+                </section>
+              )}
               <section aria-labelledby="step1">
                 <h2 id="step1" className="font-display text-xl mb-4">{focused ? "Your diffuser" : "1. Pick your diffuser"}</h2>
                 <div className={focused ? "max-w-sm" : "grid grid-cols-2 md:grid-cols-3 gap-4"} role="radiogroup">
@@ -102,9 +139,9 @@ const DiffuserSets = () => {
               </section>
 
               <section aria-labelledby="step2">
-                <h2 id="step2" className="font-display text-xl mb-4">{focused ? "Add matching fragrance oils" : "2. Add matching fragrance oils"}</h2>
+                <h2 id="step2" className="font-display text-xl mb-4">{offer ? "Optional additional fragrance oils" : focused ? "Add matching fragrance oils" : "2. Add matching fragrance oils"}</h2>
                 {oils.length === 0 ? (
-                  <p className="rounded-lg border border-border bg-card/50 p-6 text-muted-foreground">Fragrance oils coming soon. You can still order the diffuser on its own.</p>
+                  <p className="rounded-lg border border-border bg-card/50 p-6 text-muted-foreground">{offer ? "Your complimentary five-fragrance kit is included with the car diffuser offer. Additional oils are not available right now." : "Fragrance oils coming soon. You can still order the diffuser on its own."}</p>
                 ) : (
                   <ul className="grid gap-3 sm:grid-cols-2">
                     {oils.map((o) => {
@@ -148,7 +185,8 @@ const DiffuserSets = () => {
                   {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : focused ? "Add to cart & checkout" : "Add set to cart & checkout"}
                 </Button>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">Prices include GST. Shipping calculated at checkout.</p>
+              {offer && <p className="mt-3 pr-16 lg:pr-0 text-xs text-primary">NEWYEAR2027: 20% off in Razorpay + free kit. Total shown before code.</p>}
+              <p className="mt-2 pr-16 lg:pr-0 text-xs text-muted-foreground">Prices include GST. Shipping calculated at checkout.</p>
               <p className="hidden lg:block mt-3 text-xs text-muted-foreground">One checkout, one delivery — your whole set ships together.</p>
             </aside>
           </div>
