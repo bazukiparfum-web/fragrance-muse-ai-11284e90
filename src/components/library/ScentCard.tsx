@@ -57,6 +57,8 @@ export default function ScentCard({ item, onOpen, index = 0 }: Props) {
           )}
         </div>
 
+        {item.prices.ml30 && <p className="text-xs text-cream-muted">Inclusive of GST</p>}
+
         {noteHighlights.length > 0 && (
           <div className="flex items-center gap-1.5 flex-wrap min-h-[20px]">
             {noteHighlights.map((n, i) => (

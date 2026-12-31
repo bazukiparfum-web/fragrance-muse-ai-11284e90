@@ -45,7 +45,8 @@ export default function RoomFreshenerCard({ product, detailed = false }: { produ
       {detailed && <p className="text-cream-muted mt-5 leading-relaxed">{node.description}</p>}
       {variants.length > 1 && <fieldset className="mt-4"><legend className="text-sm text-cream mb-2">Choose an option</legend><div className="flex flex-wrap gap-2">{variants.map((v) => <Button key={v.id} variant={variant?.id === v.id ? "default" : "outline"} aria-pressed={variant?.id === v.id} onClick={() => { setSelectedId(v.id); setStatus("idle"); }}>{v.title}{!v.availableForSale ? " · Sold out" : ""}</Button>)}</div></fieldset>}
       <div className="mt-auto pt-5">
-        <p className="text-cream text-xl mb-3">{formattedPrice}</p>
+        <p className="text-cream text-xl">{formattedPrice}</p>
+        <p className="text-xs text-cream-muted mt-1 mb-3">Inclusive of GST</p>
         <Button className="w-full min-h-11 text-xs sm:text-sm gap-2" disabled={!variant?.availableForSale || status === "adding"} onClick={handleAdd} aria-label={variant?.availableForSale ? `Add ${title} to cart` : `${title} sold out`}>
           {status === "adding" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ShoppingBag className="h-4 w-4" aria-hidden />}
           {!variant?.availableForSale ? "Sold out" : status === "adding" ? "Adding…" : status === "error" ? "Retry add to cart" : "Add to cart"}

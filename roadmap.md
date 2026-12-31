@@ -1,9 +1,11 @@
 # Roadmap
 
 ## GST-inclusive pricing
-- [ ] Owner: save Shopify's “Include sales tax in product price and shipping rate” setting; keep taxable products' Charge tax enabled and existing prices/shipping unchanged.
-- [ ] After owner confirmation: update GST-inclusive labels across product pages/cards and the Shopify cart.
-- [ ] After the setting is saved: verify fresh Shopify and available Magic checkouts across product ranges and mixed carts without payment; the supplied ₹299 item plus ₹80 shipping should total ₹379.
+- [x] Owner confirmed the setting was saved: Shopify's “Include sales tax in product price and shipping rate” setting; keep taxable products' Charge tax enabled and existing prices/shipping unchanged.
+- [x] Update GST-inclusive labels across product pages/cards and the Shopify cart after owner confirmation.
+- [x] Verify fresh Shopify checkout: ₹299 car freshener + ₹80 shipping = ₹379, GST included; mixed cart with two car fresheners, a room spray, diffuser and Discovery Set also totals subtotal + shipping. No payment placed; 85 tests pass.
+- [ ] Matching-oil checkout verification — awaits oils being listed; the current diffuser page has none.
+- [ ] Custom quiz-generated scent checkout and Magic Checkout totals — unverified; Magic is disabled in the live configuration. Recheck when available.
 
 - [ ] Remove Coming Soon page (restore `/` to homepage, remove route/imports, fix robots.txt + index.html canonical)
 - [ ] Start email-sending update (user consent given)

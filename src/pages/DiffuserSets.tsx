@@ -91,6 +91,7 @@ const DiffuserSets = () => {
                         {img && <img src={img.url} alt={img.altText ?? d.node.title} loading="lazy" className="aspect-square w-full rounded object-cover" />}
                         <p className="mt-3 font-medium leading-snug">{d.node.title}</p>
                         <p className="text-sm text-primary">{money(priceOf(d), currency)}</p>
+                        <p className="text-xs text-muted-foreground mt-1">Inclusive of GST</p>
                       </button>
                     );
                   })}
@@ -112,6 +113,7 @@ const DiffuserSets = () => {
                           <div className="flex-1 min-w-0">
                             <p className="font-medium truncate">{o.node.title}</p>
                             <p className="text-sm text-primary">{money(priceOf(o), currency)}</p>
+                            <p className="text-xs text-muted-foreground mt-1">Inclusive of GST</p>
                           </div>
                           <div className="flex items-center gap-1">
                             <Button variant="outline" size="icon" className="h-8 w-8" aria-label={`Fewer ${o.node.title}`} onClick={() => step(o.node.id, -1)} disabled={n === 0}><Minus className="h-3 w-3" /></Button>
@@ -143,6 +145,7 @@ const DiffuserSets = () => {
                   {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add set to cart & checkout"}
                 </Button>
               </div>
+              <p className="mt-2 text-xs text-muted-foreground">Prices include GST. Shipping calculated at checkout.</p>
               <p className="hidden lg:block mt-3 text-xs text-muted-foreground">One checkout, one delivery — your whole set ships together.</p>
             </aside>
           </div>

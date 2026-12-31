@@ -111,7 +111,8 @@ function ShopifyProductCard({ product }: { product: ShopifyProduct }) {
         <h3 className="font-serif text-lg font-bold">{node.title}</h3>
         <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{node.description}</p>
         <div className="flex items-center justify-between mt-3">
-          <span className="font-semibold text-lg">₹{parseFloat(price.amount).toLocaleString()}</span>
+          <div><span className="font-semibold text-lg">₹{parseFloat(price.amount).toLocaleString()}</span>
+            <p className="text-xs text-muted-foreground mt-1">Inclusive of GST</p></div>
           <Button
             size="sm"
             onClick={handleAddToCart}

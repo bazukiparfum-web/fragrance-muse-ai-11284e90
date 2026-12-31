@@ -34,6 +34,8 @@ export function SavedScentCard({ scent, onView, onRemove }: Props) {
           <Badge variant="outline" className="border-primary/30 text-primary/90 bg-primary/5">50ml · ₹1299</Badge>
         </div>
 
+        <p className="text-xs text-muted-foreground mb-4">Inclusive of GST</p>
+
         <div className="flex gap-2">
           <Button
             size="sm"

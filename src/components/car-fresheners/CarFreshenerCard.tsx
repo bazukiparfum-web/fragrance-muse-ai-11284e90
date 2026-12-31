@@ -45,6 +45,7 @@ export default function CarFreshenerCard({ item }: { item: CarFreshenerListItem 
         {v.title}{!v.availableForSale && <span className="block text-[10px]">Sold out</span>}
       </button>)}</div></fieldset>}
       <div className="mt-auto pt-4"><div className="flex flex-wrap items-baseline gap-2 mb-3"><span className="text-xl text-cream">{money(price)}</span>{savings !== null && <span className="text-xs text-cream-muted"><span className="sr-only">MRP </span><s>{money(compareAt!)}</s></span>}</div>
+        <p className="text-xs text-cream-muted mb-3">Inclusive of GST</p>
         <Button className="w-full min-h-11 gap-1.5 text-xs sm:text-sm" onClick={handleAdd} disabled={!canBuy || isLoading} aria-label={canBuy ? `Add ${title} ${variant?.title} to cart` : `${title} ${variant?.title} sold out`}>
           {status === "adding" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ShoppingBag className="h-4 w-4" aria-hidden />}
           {!canBuy ? "Sold out" : status === "adding" ? "Adding…" : status === "error" ? "Retry" : "Add to cart"}

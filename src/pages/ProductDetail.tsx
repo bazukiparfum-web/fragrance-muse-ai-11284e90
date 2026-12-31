@@ -424,6 +424,7 @@ export default function ProductDetail() {
               >
                 {formatPrice(priceAmount, currency)}
               </p>
+              <p className="mt-1 text-xs text-cream-muted">Inclusive of GST</p>
               {engraving.isActive && (
                 <p
                   className="engrave-fade-in mt-1"

@@ -125,6 +125,8 @@ export default function ShopifyProductCard({ item, index = 0 }: Props) {
           </span>
         </div>
 
+        <p className="text-xs text-cream-muted">Inclusive of GST</p>
+
         {noteHighlights.length > 0 && (
           <div className="flex items-center gap-1.5 flex-wrap min-h-[20px]">
             {noteHighlights.map((n, i) => (

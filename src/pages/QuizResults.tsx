@@ -365,6 +365,7 @@ function SingleBottleCard({
         {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
         Add to Cart — ₹{finalPrice}
       </button>
+      <p className="mt-2 text-xs text-cream-muted">Inclusive of GST</p>
 
       <div
         className="mt-3 rounded-lg"
@@ -1032,7 +1033,7 @@ const QuizResults = () => {
               {addingDiscoverySet ? 'Adding...' : 'Try All 3 Formulas — ₹1,500'}
             </button>
             <p className="mt-3 text-center" style={{ color: GOLD_DIM, fontSize: 11 }}>
-              30ml each · All 3 AI-matched formulas · Save ₹600
+              30ml each · All 3 AI-matched formulas · Save ₹600 · Inclusive of GST
             </p>
           </div>
 

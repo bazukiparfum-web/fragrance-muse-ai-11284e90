@@ -280,7 +280,7 @@ export default function CarFreshenerDetail() {
                         )}
                       </div>
                       <p className="text-cream-muted text-xs mt-1">
-                        Tax included · Shipping calculated at checkout
+                        Inclusive of GST · Shipping calculated at checkout
                       </p>
                     </div>
 

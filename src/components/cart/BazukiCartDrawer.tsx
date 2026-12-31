@@ -277,8 +277,8 @@ export default function BazukiCartDrawer() {
                   {formatMoney(totalPrice)}
                 </span>
               </div>
-              <p className="text-[11px]" style={{ color: "#4A3F35" }}>
-                Shipping &amp; taxes calculated at checkout
+              <p className="text-[11px] text-cream-muted">
+                Prices include GST. Shipping calculated at checkout.
               </p>
 
               {checkoutPaused && (

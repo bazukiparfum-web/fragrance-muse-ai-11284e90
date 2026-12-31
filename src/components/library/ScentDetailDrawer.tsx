@@ -147,6 +147,7 @@ export default function ScentDetailDrawer({ item, open, onOpenChange }: Props) {
               );
             })}
           </div>
+          <p className="text-xs text-cream-muted">Inclusive of GST</p>
           {item.source === "scent" && (
             <p className="text-xs text-cream-muted italic">
               30ml is sold only as a 3-bottle Custom Discovery Set.
