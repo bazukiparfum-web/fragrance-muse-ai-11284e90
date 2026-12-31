@@ -29,6 +29,8 @@ import TrustBadges from '@/components/product/TrustBadges';
 import QuizCTABanner from '@/components/product/QuizCTABanner';
 import RelatedProducts from '@/components/product/RelatedProducts';
 import SimilarMoodCarousel from '@/components/product/SimilarMoodCarousel';
+import CarDiffuserOffer from '@/components/product/CarDiffuserOffer';
+import { allowsProductEngraving } from '@/lib/diffuserFocus';
 
 import customAiFragranceImage from '@/assets/custom-ai-fragrance.jpg';
 
@@ -137,6 +139,8 @@ export default function ProductDetail() {
     [variants, selectedVariantId],
   );
   const images = product?.images.edges ?? [];
+  const allowsEngraving = allowsProductEngraving(product ?? {});
+  const activeEngraving = allowsEngraving && engraving.isActive;
   const isCustomScent = !!product?.handle && CUSTOM_SCENT_HANDLE_PATTERN.test(product.handle);
   const fallbackImage = isCustomScent && images.length === 0 ? customAiFragranceImage : undefined;
   const displayImageSrc = images[selectedImage]?.node.url ?? fallbackImage;
@@ -183,7 +187,7 @@ export default function ProductDetail() {
   useSEO({ title: seoTitle, description: seoDescription, image: seoImage, type: 'product' });
 
   const buildEngravingAttrs = () => {
-    if (!engraving.isActive) return undefined;
+    if (!activeEngraving) return undefined;
     return [
       { key: '_Engraving Text', value: engraving.trimmed },
       { key: '_Engraving Style', value: engraving.style },
@@ -192,7 +196,7 @@ export default function ProductDetail() {
   };
 
   const validateEngraving = (): boolean => {
-    if (engraving.enabled && engraving.trimmed.length === 0) {
+    if (allowsEngraving && engraving.enabled && engraving.trimmed.length === 0) {
       engravingPanelRef.current?.pulseInvalid();
       return false;
     }
@@ -341,7 +345,7 @@ export default function ProductDetail() {
             <EngravedBottlePreview
               src={displayImageSrc}
               alt={images[selectedImage]?.node.altText || product.title}
-              enabled={engraving.enabled}
+              enabled={allowsEngraving && engraving.enabled}
               text={engraving.text}
               style={engraving.style}
               glowPulseKey={glowPulseKey}
@@ -425,7 +429,7 @@ export default function ProductDetail() {
                 {formatPrice(priceAmount, currency)}
               </p>
               <p className="mt-1 text-xs text-cream-muted">Inclusive of GST</p>
-              {engraving.isActive && (
+              {activeEngraving && (
                 <p
                   className="engrave-fade-in mt-1"
                   style={{ fontSize: 13, color: '#C9A84C' }}
@@ -513,16 +517,18 @@ export default function ProductDetail() {
               </div>
             </div>
 
-            {/* Engraving panel */}
-            <EngravingPanel
+            <CarDiffuserOffer handle={product.handle} price={parseFloat(priceAmount)} currency={currency} className="mb-6" />
+
+            {/* Perfume-only engraving panel */}
+            {allowsEngraving && <EngravingPanel
               ref={engravingPanelRef}
-              enabled={engraving.enabled}
+              enabled={allowsEngraving && engraving.enabled}
               onEnabledChange={engraving.setEnabled}
               text={engraving.text}
               onTextChange={engraving.setText}
               style={engraving.style}
               onStyleChange={engraving.setStyle}
-            />
+            />}
 
             {/* Add to Cart + Buy Now */}
             <TooltipProvider delayDuration={150}>
@@ -558,11 +564,11 @@ export default function ProductDetail() {
                         'Sold Out'
                       ) : (
                         <span
-                          key={engraving.isActive ? 'eng' : 'base'}
+                          key={activeEngraving ? 'eng' : 'base'}
                           className="engrave-fade-in"
                         >
                           Add to Cart — {formatPrice(
-                            parseFloat(priceAmount) * quantity + (engraving.isActive ? ENGRAVING_FEE : 0),
+                            parseFloat(priceAmount) * quantity + (activeEngraving ? ENGRAVING_FEE : 0),
                             currency,
                           )}
                         </span>

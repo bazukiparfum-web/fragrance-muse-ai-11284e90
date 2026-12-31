@@ -68,3 +68,7 @@
 - [ ] Ads using the owner's own photos/video — waiting for uploads; publish the page change first.
 - [x] Aeromé research saved in Files: official car page, product pages, bounded public-library sample and India search estimates; no matched ad performance verified.
 - [ ] Coupon NEWYEAR2027: owner chose Razorpay code. Waiting for setup and no-charge verification of 20% on the car diffuser only; free 5-fragrance kit promised by owner.
+
+## Car diffuser product page consistency
+- [x] Share NEWYEAR2027 offer and confirmed kit photo across both diffuser pages; hide diffuser engraving without changing perfume engraving.
+- [x] Verified desktop/phone offer, loaded kit photo, code copying, unchanged ₹5,310 cart price and perfume engraving; 100 tests pass. No checkout/payment attempted; existing localhost Razorpay warning unchanged.

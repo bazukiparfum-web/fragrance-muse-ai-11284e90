@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { shownDiffusers, carDiffuserOffer } from "./diffuserFocus";
+import { shownDiffusers, carDiffuserOffer, allowsProductEngraving } from "./diffuserFocus";
 const list = [{ node: { handle: "tower" } }, { node: { handle: "bazuki-car-aroma-diffuser" } }];
 describe("shownDiffusers", () => {
   it("shows only the advertised diffuser to ad visitors", () =>
@@ -16,5 +16,16 @@ describe("carDiffuserOffer", () => {
   });
   it("does not offer the car diffuser coupon on other diffusers", () => {
     expect(carDiffuserOffer("tower", 5310)).toBeNull();
+  });
+});
+
+describe("allowsProductEngraving", () => {
+  it("disables perfume engraving for diffusers", () => {
+    expect(allowsProductEngraving({ tags: ["diffuser"] })).toBe(false);
+    expect(allowsProductEngraving({ tags: ["Diffuser"] })).toBe(false);
+  });
+  it("preserves engraving for perfumes", () => {
+    expect(allowsProductEngraving({ tags: ["perfume"] })).toBe(true);
+    expect(allowsProductEngraving({})).toBe(true);
   });
 });
