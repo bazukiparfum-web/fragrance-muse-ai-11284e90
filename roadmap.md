@@ -58,3 +58,8 @@
 - [x] Switch turned on for all shoppers (owner's decision); Shopify checkout stays the fallback before payment, COD stays rejected.
 - [x] Live site check: car freshener cart → Secure Checkout opens the Razorpay window with the right item and ₹299. No payment made.
 - [ ] One real paid order to confirm the Shopify order is created after payment — needs the owner to pay.
+
+## Car diffuser Meta campaign
+- [x] Paused campaign `120251507496200553` created: website visits, ₹300/day (owner confirmed).
+- [x] Ad visitors see only the car diffuser via `?diffuser=bazuki-car-aroma-diffuser&only=1` (owner's choice).
+- [ ] Ad set (same 12 Gujarat towns, FB + IG) and ads — need the page change published first so the ad link shows the focused page.

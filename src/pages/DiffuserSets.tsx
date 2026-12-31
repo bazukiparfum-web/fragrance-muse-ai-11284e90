@@ -10,6 +10,7 @@ import {
   fetchShopifyProducts, DIFFUSER_FAMILY_QUERY, isDiffuserProduct, matchingOils, type ShopifyProduct,
 } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
+import { shownDiffusers } from "@/lib/diffuserFocus";
 
 type P = ShopifyProduct;
 const money = (n: number, c = "INR") =>
@@ -35,6 +36,8 @@ const DiffuserSets = () => {
 
   const diffusers = useMemo(() => all.filter((p) => isDiffuserProduct(p.node)), [all]);
   const selected = diffusers.find((d) => d.node.handle === params.get("diffuser")) ?? diffusers[0];
+  const shown = shownDiffusers(diffusers, params.get("diffuser"), params.get("only") === "1");
+  const focused = shown.length === 1 && diffusers.length > 1;
   const oils = useMemo(
     () => (selected ? matchingOils(selected.node, all.map((p) => p.node)).map((n) => all.find((p) => p.node.id === n.id)!) : []),
     [selected, all],
@@ -66,9 +69,9 @@ const DiffuserSets = () => {
       <Header />
       <main className="container mx-auto px-4 pt-28 pb-40 md:pb-20">
         <header className="mx-auto max-w-2xl text-center mb-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-primary">Build your set</p>
-          <h1 className="mt-3 font-display text-3xl md:text-5xl">Diffuser &amp; matching oils</h1>
-          <p className="mt-4 text-muted-foreground">Choose a diffuser, add the oils you love, and check out once. Everything ships together in one order.</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-primary">{focused ? "Bazuki 360° Aromas" : "Build your set"}</p>
+          <h1 className="mt-3 font-display text-3xl md:text-5xl">{focused && selected ? selected.node.title : <>Diffuser &amp; matching oils</>}</h1>
+          <p className="mt-4 text-muted-foreground">{focused ? "Order online in one secure checkout. Prices include GST." : "Choose a diffuser, add the oils you love, and check out once. Everything ships together in one order."}</p>
         </header>
 
         {loading ? (
@@ -79,13 +82,13 @@ const DiffuserSets = () => {
           <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
             <div className="space-y-12">
               <section aria-labelledby="step1">
-                <h2 id="step1" className="font-display text-xl mb-4">1. Pick your diffuser</h2>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4" role="radiogroup">
-                  {diffusers.map((d) => {
+                <h2 id="step1" className="font-display text-xl mb-4">{focused ? "Your diffuser" : "1. Pick your diffuser"}</h2>
+                <div className={focused ? "max-w-sm" : "grid grid-cols-2 md:grid-cols-3 gap-4"} role="radiogroup">
+                  {shown.map((d) => {
                     const on = d.node.id === selected?.node.id;
                     const img = d.node.images.edges[0]?.node;
                     return (
-                      <button key={d.node.id} role="radio" aria-checked={on} onClick={() => pick(d.node.handle)}
+                      <button key={d.node.id} role="radio" aria-checked={on} onClick={() => { if (!focused) pick(d.node.handle); }}
                         className={`relative text-left rounded-lg border p-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? "border-primary bg-card" : "border-border bg-card/50 hover:border-primary/50"}`}>
                         {on && <Check className="absolute right-3 top-3 h-5 w-5 text-primary" aria-hidden />}
                         {img && <img src={img.url} alt={img.altText ?? d.node.title} loading="lazy" className="aspect-square w-full rounded object-cover" />}
@@ -99,7 +102,7 @@ const DiffuserSets = () => {
               </section>
 
               <section aria-labelledby="step2">
-                <h2 id="step2" className="font-display text-xl mb-4">2. Add matching fragrance oils</h2>
+                <h2 id="step2" className="font-display text-xl mb-4">{focused ? "Add matching fragrance oils" : "2. Add matching fragrance oils"}</h2>
                 {oils.length === 0 ? (
                   <p className="rounded-lg border border-border bg-card/50 p-6 text-muted-foreground">Fragrance oils coming soon. You can still order the diffuser on its own.</p>
                 ) : (
@@ -142,7 +145,7 @@ const DiffuserSets = () => {
                   <span className="block font-semibold text-lg">{money(total, currency)}</span>
                 </div>
                 <Button onClick={addSet} disabled={!selected || adding} className="lg:w-full" size="lg">
-                  {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add set to cart & checkout"}
+                  {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : focused ? "Add to cart & checkout" : "Add set to cart & checkout"}
                 </Button>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">Prices include GST. Shipping calculated at checkout.</p>
