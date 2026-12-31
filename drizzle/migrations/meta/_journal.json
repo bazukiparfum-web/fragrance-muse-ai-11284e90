@@ -64,6 +64,13 @@
       "when": 1798699295146,
       "tag": "0008_fix_whatsapp_optin_conflict_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798699393897,
+      "tag": "0009_atomic_whatsapp_cart_order_link",
+      "breakpoints": true
     }
   ]
 }

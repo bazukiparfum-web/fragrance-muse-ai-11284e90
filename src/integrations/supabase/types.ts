@@ -1831,6 +1831,10 @@ export type Database = {
         }
       }
       get_waitlist_signup: { Args: { _phone: string }; Returns: Json }
+      link_whatsapp_optin_order: {
+        Args: { p_cart_id: string; p_order_number: string }
+        Returns: Json
+      }
       prelaunch_signups_count: {
         Args: Record<PropertyKey, never>
         Returns: number
