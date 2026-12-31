@@ -5,6 +5,16 @@ export interface WhatsAppValue {
   consent: boolean;
 }
 
+export function initialWhatsAppValue(raw: string | null): WhatsAppValue {
+  try {
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { phone: parsed.phone || "", consent: parsed.consent ?? true };
+    }
+  } catch {}
+  return { phone: "", consent: true };
+}
+
 interface Props {
   value: WhatsAppValue;
   onChange: (v: WhatsAppValue) => void;

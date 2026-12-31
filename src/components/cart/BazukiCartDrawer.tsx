@@ -9,6 +9,7 @@ import CheckoutLoadingOverlay from "@/components/checkout/CheckoutLoadingOverlay
 import WhatsAppCaptureField, {
   isValidWhatsApp,
   fullE164,
+  initialWhatsAppValue,
   WhatsAppValue,
 } from "@/components/checkout/WhatsAppCaptureField";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,13 +41,9 @@ export default function BazukiCartDrawer() {
 
   const [wa, setWa] = useState<WhatsAppValue>(() => {
     try {
-      const raw = localStorage.getItem(WA_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return { phone: parsed.phone || "", consent: !!parsed.consent };
-      }
+      return initialWhatsAppValue(localStorage.getItem(WA_STORAGE_KEY));
     } catch {}
-    return { phone: "", consent: false };
+    return initialWhatsAppValue(null);
   });
 
   useEffect(() => {
