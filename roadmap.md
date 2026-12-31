@@ -83,3 +83,7 @@
 - [x] Build owner-only /admin/ads and live Meta reporting with protected 15-minute caching; verified owner page and live reports, other-admin endpoint 403 and signed-out endpoint 401.
 - [x] Verify report calculations, access controls, filters, phone layout and live offer links without payment. Purchase reporting remains unavailable, not zero.
 - [ ] Owner to publish the dashboard and manually post the prepared Instagram Reel/Story.
+
+## Linked creatives in private ads dashboard
+- [x] Include freshener campaign linked-file previews and saved copy behind the existing owner check.
+- [x] Show current campaign/ad performance with explicit report dates and freshness; owner desktop/phone, campaign filtering and denied access verified; 123 tests pass.

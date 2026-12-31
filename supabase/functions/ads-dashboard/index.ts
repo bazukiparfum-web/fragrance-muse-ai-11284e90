@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { ADS_ACCOUNT_ID, ADS_CAMPAIGNS, isAdsOwner, validReportScope, reportMetrics, totalMetrics } from '../_shared/adsDashboard.ts';
+import { linkedCreativeFiles } from './creativeFiles.ts';
 const headers = { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers });
 const schema = z.object({ start: z.string(), end: z.string(), campaign: z.string().default('all') }).strict().refine(x => validReportScope(x.start, x.end, x.campaign), 'Choose valid dates (up to 93 days) and a project campaign.');
@@ -18,10 +19,11 @@ Deno.serve(async req => {
   if (!parsed.success) return reply({ error: 'Invalid report filters', details: parsed.error.flatten() }, 400);
   const { start, end, campaign } = parsed.data;
   const ids = campaign === 'all' ? [...ADS_CAMPAIGNS] : [campaign];
-  const key = JSON.stringify([start, end, campaign, 'v1']);
+  const key = JSON.stringify([start, end, campaign, 'v2']);
+  const creativeCollections = campaign === 'all' || campaign === linkedCreativeFiles.campaignId ? [linkedCreativeFiles] : [];
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: cached } = await admin.from('ads_report_caches').select('report,fetched_at').eq('scope_key', key).maybeSingle();
-  if (cached && Date.now() - Date.parse(cached.fetched_at) < 900000) return reply({ ...cached.report, cached: true });
+  if (cached && Date.now() - Date.parse(cached.fetched_at) < 900000) return reply({ ...cached.report, creativeCollections, cached: true });
   const warnings: string[] = [];
   try {
     const apiKey = Deno.env.get('META_ADS_API_KEY'), gatewayKey = Deno.env.get('LOVABLE_API_KEY');
@@ -64,7 +66,7 @@ Deno.serve(async req => {
     let ads: any[] = [];
     if (campaign !== 'all') {
       try {
-        const inventory = await list(`${campaign}/ads`, { fields: 'id,name,effective_status' });
+        const inventory = await list(`${campaign}/ads`, { fields: 'id,name,effective_status,creative{id,title,body,object_story_spec,asset_feed_spec}' });
         const adRows = await list(`${campaign}/insights`, { fields: 'ad_id,ad_name,impressions,clicks,inline_link_clicks,spend,actions,action_values', level: 'ad', time_range: { since: start, until: end } });
         ads = inventory.map(a => ({ ...a, metrics: reportMetrics(adRows.find(r => r.ad_id === a.id)) }));
       } catch (e) { warnings.push(`Ad breakdown unavailable: ${(e as Error).message}`); }
@@ -78,10 +80,10 @@ Deno.serve(async req => {
     const report = { account, start, end, campaigns: reportCampaigns, totals: totalMetrics(reportCampaigns.map(c => c.metrics)), daily: trend, ads, warnings, fetchedAt: new Date().toISOString(), stale: false };
     const { error: saveError } = await admin.from('ads_report_caches').upsert({ scope_key: key, report, fetched_at: report.fetchedAt });
     if (saveError) report.warnings.push('The report loaded but could not be cached.');
-    return reply(report);
+    return reply({ ...report, creativeCollections });
   } catch (e) {
     const error = (e as Error).message || 'Report unavailable';
-    if (cached) return reply({ ...cached.report, stale: true, warnings: [...(cached.report.warnings ?? []), error] });
+    if (cached) return reply({ ...cached.report, creativeCollections, stale: true, warnings: [...(cached.report.warnings ?? []), error] });
     return reply({ error }, 502);
   }
 });
