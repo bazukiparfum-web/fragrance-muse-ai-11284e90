@@ -93,3 +93,7 @@
 - [x] Ownership tag confirmed live after the owner's explicit one-time publishing exception.
 - [x] Existing 42-URL sitemap submitted; Google downloaded it and reported zero errors and warnings on 1 Jan 2027. SEO finding gsc:gsc marked fixed, awaiting scanner verification. Indexing and rankings were not checked.
 - [x] One-time publishing exception used; the owner's general no-publishing restriction remains in force.
+
+## Meta purchase reporting
+- [x] Prepare one Meta Purchase event per confirmed Razorpay payment, with the captured total after coupons and shipping; confirmation retries reuse the saved total. Backend confirmation deployed; 129 tests pass; no site publish.
+- [ ] Verify Meta receives a real paid order with the exact amount — needs owner approval to publish the prepared browser event and a real payment; Shopify fallback purchases and server-side reporting are not covered.

@@ -13,6 +13,26 @@ const BodySchema = z.object({
 /** A "completing" claim older than this is treated as abandoned and may be retried. */
 const STALE_CLAIM_MS = 60_000;
 
+interface PaidFields { paid_amount: number; paid_currency: string }
+
+/** Razorpay reports the collected amount in the currency's smallest unit (paise for INR). */
+function paidFields(amount: unknown, currency: unknown): PaidFields | null {
+  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return null;
+  if (typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)) return null;
+  return { paid_amount: Math.round(amount * 100) / 100, paid_currency: currency };
+}
+
+function paidFromPayment(payment: { amount?: unknown; currency?: unknown }): PaidFields | null {
+  if (typeof payment.amount !== "number" || !Number.isSafeInteger(payment.amount) || payment.amount <= 0) return null;
+  return paidFields(payment.amount / 100, payment.currency);
+}
+
+function paidFromSavedResult(result: unknown): PaidFields | null {
+  if (!result || typeof result !== "object") return null;
+  const saved = result as { paid_amount?: unknown; paid_currency?: unknown };
+  return paidFields(saved.paid_amount, saved.paid_currency);
+}
+
 Deno.serve(async (req) => {
   const { response, cors } = handleCors(req);
   if (response) return response;
@@ -30,7 +50,7 @@ Deno.serve(async (req) => {
     if (!keyId || !keySecret) return json({ error: "razorpay_not_configured" }, 503);
 
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const columns = "razorpay_order_id, status, razorpay_payment_id, shopify_order_id, order_status_url";
+    const columns = "razorpay_order_id, status, razorpay_payment_id, shopify_order_id, order_status_url, result";
     const { data: row, error: readError } = await supabase.from("magic_orders").select(columns)
       .eq("razorpay_order_id", parsed.data.razorpay_order_id).maybeSingle();
     if (readError) {
@@ -45,8 +65,8 @@ Deno.serve(async (req) => {
       return json({ error: "invalid_signature" }, 400);
     }
 
-    const saved = (r: { shopify_order_id: string | null; order_status_url: string | null }) =>
-      json({ status: "completed", order_status_url: r.order_status_url, shopify_order_id: r.shopify_order_id });
+    const saved = (r: { shopify_order_id: string | null; order_status_url: string | null; result?: unknown }) =>
+      json({ status: "completed", order_status_url: r.order_status_url, shopify_order_id: r.shopify_order_id, ...(paidFromSavedResult(r.result) ?? {}) });
     if (row.status === "completed") return saved(row);
 
     const payment = await razorpayRequest(`payments/${paymentId}`, { keyId, keySecret, method: "GET" });
@@ -89,7 +109,12 @@ Deno.serve(async (req) => {
     const orderStatusUrl = typeof rawUrl === "string" && rawUrl.startsWith("https://") ? rawUrl : null;
     const rawOrderId = body.shopify_order_id ?? body.order_id ?? body.id ?? null;
     const shopifyOrderId = rawOrderId === null ? null : String(rawOrderId);
-    const result = { status: "completed", order_status_url: orderStatusUrl, shopify_order_id: shopifyOrderId };
+    const result = {
+      status: "completed",
+      order_status_url: orderStatusUrl,
+      shopify_order_id: shopifyOrderId,
+      ...(paidFromPayment(payment.data ?? {}) ?? {}),
+    };
 
     const { error: saveError } = await supabase.from("magic_orders")
       .update({ status: "completed", shopify_order_id: shopifyOrderId, order_status_url: orderStatusUrl, result })

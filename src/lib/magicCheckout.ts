@@ -109,7 +109,7 @@ export async function completeMagicOrder(payment: MagicPayment): Promise<{ order
   const { data, error } = await supabase.functions.invoke("magic-complete-order", { body: payment });
   if (error || data?.status !== "completed") throw new Error("Order not confirmed yet");
   const url = data.order_status_url;
-  // Filled only once the backend reports the collected amount; until then the cart value is used.
+  // The backend converts Razorpay's captured minor-unit amount to major currency units.
   const paid = typeof data.paid_amount === "number" && typeof data.paid_currency === "string"
     ? { value: data.paid_amount, currency: data.paid_currency }
     : null;

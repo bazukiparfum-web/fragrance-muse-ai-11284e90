@@ -34,7 +34,8 @@ function fixture(options: { status?: string; providerOrder?: string; method?: st
     calls.push({ url, method, body });
     if (url === `https://api.razorpay.com/v1/payments/${PAYMENT}` && method === "GET") {
       return Response.json({ id: PAYMENT, order_id: options.providerOrder ?? ORDER,
-        status: options.status ?? "captured", method: options.method ?? "upi" });
+        status: options.status ?? "captured", method: options.method ?? "upi",
+        amount: 432800, currency: "INR" });
     }
     if (url === "https://api.razorpay.com/v1/1cc/shopify/complete?key_id=rzp_test_LOCALFIXTURE" && method === "POST") {
       expect(body).toEqual({ razorpay_payment_id: PAYMENT, razorpay_order_id: ORDER });
@@ -96,10 +97,12 @@ describe("No-charge Magic Checkout confirmation flow (mock providers)", () => {
     const f = fixture();
     const response = await f.submit();
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ status: "completed", shopify_order_id: SHOPIFY_ORDER, order_status_url: STATUS_URL });
+    expect(await response.json()).toEqual({ status: "completed", shopify_order_id: SHOPIFY_ORDER, order_status_url: STATUS_URL,
+      paid_amount: 4328, paid_currency: "INR" });
     expect(f.calls.map(c => c.method)).toEqual(["GET", "POST"]);
     expect(f.row).toMatchObject({ status: "completed", razorpay_order_id: ORDER,
-      razorpay_payment_id: PAYMENT, shopify_order_id: SHOPIFY_ORDER, order_status_url: STATUS_URL });
+      razorpay_payment_id: PAYMENT, shopify_order_id: SHOPIFY_ORDER, order_status_url: STATUS_URL,
+      result: { paid_amount: 4328, paid_currency: "INR" } });
   });
 
   it("returns the same saved order on retry without making another provider call", async () => {
@@ -107,7 +110,7 @@ describe("No-charge Magic Checkout confirmation flow (mock providers)", () => {
     await f.submit();
     const response = await f.submit();
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ shopify_order_id: SHOPIFY_ORDER });
+    expect(await response.json()).toMatchObject({ shopify_order_id: SHOPIFY_ORDER, paid_amount: 4328, paid_currency: "INR" });
     expect(f.calls).toHaveLength(2);
   });
 
