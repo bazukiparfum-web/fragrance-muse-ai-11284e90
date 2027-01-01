@@ -87,3 +87,9 @@
 ## Linked creatives in private ads dashboard
 - [x] Include freshener campaign linked-file previews and saved copy behind the existing owner check.
 - [x] Show current campaign/ad performance with explicit report dates and freshness; owner desktop/phone, campaign filtering and denied access verified; 123 tests pass.
+
+## Google Search Console setup
+- [x] Connection linked; www.bazukifragrance.com not yet a Search Console property; live sitemap valid (42 pages).
+- [x] Google ownership tag added to the homepage source (not live).
+- [ ] Waits on owner: the tag must be live before Google can verify, but the owner asked never to publish. Then verify, add the property and submit the sitemap.
+- [x] Recorded the owner's "never publish this app" instruction in memory.
