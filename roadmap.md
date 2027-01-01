@@ -4,7 +4,8 @@
 - [x] Reuse the existing diffuser photograph and preserve the exact product in new lifestyle scenes; keep the supplied logo as reference.
 - [x] Keep the current setup and existing instructions unchanged per owner; do not duplicate perfume-specific usage steps in the new content.
 - [x] Add premium content, clean gallery, diffuser-only information and mobile purchase controls on the single product page; desktop and phone layout, loaded gallery, FAQ and order scrolling checked. 129 tests pass; build OK. No publication.
-- [ ] Real mobile cart verification: button opens Your Cart but the checked cart is empty. Shopping logic remains untouched; investigation beyond presentation requires owner's permission.
+- [x] Diffuser cart diagnosis and rejection handling: Shopify returns MERCHANDISE_OUT_OF_STOCK and quantity zero. Both diffuser pages now show the real rejection without a false success or empty drawer; creation, additions and updates check warnings. 133 tests pass; build OK.
+- [ ] Restore car diffuser purchasing: waits on owner's actual available stock and Shopify stock/fulfilment correction. Existing variant is untracked with continue-selling enabled, yet Shopify rejects it as sold out; do not invent stock or bypass Shopify.
 - [ ] Confirm diffuser-specific usage wording; the current tab describes applying perfume to skin. Hand-on-control scene is omitted rather than risk inaccurate product reconstruction.
 
 ## Diffuser landing-page visual

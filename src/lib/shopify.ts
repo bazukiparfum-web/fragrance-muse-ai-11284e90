@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 import { matchingCartLine } from './cartLineIdentity';
+import { cartRejectionMessage } from './cartAcceptance';
 
 // Shopify Storefront API Configuration
 export const SHOPIFY_API_VERSION = '2026-10';
@@ -123,8 +124,9 @@ export const CART_CREATE_MUTATION = `
       cart {
         id
         checkoutUrl
-        lines(first: 100) { edges { node { id merchandise { ... on ProductVariant { id } } } } }
+        lines(first: 100) { edges { node { id quantity merchandise { ... on ProductVariant { id } } } } }
       }
+      warnings { code message }
       userErrors { field message }
     }
   }
@@ -135,8 +137,9 @@ export const CART_LINES_ADD_MUTATION = `
     cartLinesAdd(cartId: $cartId, lines: $lines) {
       cart {
         id
-        lines(first: 100) { edges { node { id attributes { key value } merchandise { ... on ProductVariant { id } } } } }
+        lines(first: 100) { edges { node { id quantity attributes { key value } merchandise { ... on ProductVariant { id } } } } }
       }
+      warnings { code message }
       userErrors { field message }
     }
   }
@@ -146,6 +149,7 @@ export const CART_LINES_UPDATE_MUTATION = `
   mutation cartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
     cartLinesUpdate(cartId: $cartId, lines: $lines) {
       cart { id }
+      warnings { code message }
       userErrors { field message }
     }
   }
@@ -297,6 +301,11 @@ export async function createShopifyCart(item: CartItemInput): Promise<{ cartId: 
   }
 
   const cart = data?.data?.cartCreate?.cart;
+  const rejection = cartRejectionMessage(data?.data?.cartCreate?.warnings, cart?.lines?.edges?.[0]?.node?.quantity);
+  if (rejection) {
+    toast.error(rejection, { position: 'top-center' });
+    return null;
+  }
   if (!cart?.checkoutUrl) return null;
 
   const lineId = cart.lines.edges[0]?.node?.id;
@@ -319,8 +328,13 @@ export async function addLineToShopifyCart(cartId: string, item: CartItemInput):
   }
 
   // Match the full combo, not an arbitrary line for the same product variant.
-  const lines = data?.data?.cartLinesAdd?.cart?.lines?.edges || [];
+  const lines: Array<{ node: { id: string; quantity: number; merchandise: { id: string }; attributes?: CartAttribute[] } }> = data?.data?.cartLinesAdd?.cart?.lines?.edges || [];
   const newLine = matchingCartLine(lines, item.variantId, item.attributes);
+  const rejection = cartRejectionMessage(data?.data?.cartLinesAdd?.warnings, newLine?.node.quantity);
+  if (rejection) {
+    toast.error(rejection, { position: 'top-center' });
+    return { success: false };
+  }
   return { success: !!newLine, lineId: newLine?.node.id };
 }
 
@@ -336,7 +350,12 @@ export async function updateShopifyCartLine(cartId: string, lineId: string, quan
     console.error('Update line failed:', userErrors);
     return { success: false };
   }
-  return { success: true };
+  const rejection = cartRejectionMessage(data?.data?.cartLinesUpdate?.warnings);
+  if (rejection) {
+    toast.error(rejection, { position: 'top-center' });
+    return { success: false };
+  }
+  return { success: !!data?.data?.cartLinesUpdate?.cart };
 }
 
 export async function removeLineFromShopifyCart(cartId: string, lineId: string): Promise<{ success: boolean; cartNotFound?: boolean }> {
