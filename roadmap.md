@@ -91,5 +91,5 @@
 ## Google Search Console setup
 - [x] Connection linked; www.bazukifragrance.com not yet a Search Console property; live sitemap valid (42 pages).
 - [x] Google ownership tag added to the homepage source (not live).
-- [ ] Waits on owner: the tag must be live before Google can verify, but the owner asked never to publish. Then verify, add the property and submit the sitemap.
+- [ ] Blocked by the owner's no-publishing/no-live-shop-change restriction: rechecked 1 Jan 2027, Google connection works but no verified shop property exists; the prepared ownership tag is absent from the live homepage (HTTP 200), and the live sitemap has 42 same-origin URLs. Verification, property addition and sitemap submission remain unfinished; do not publish or change the live shop.
 - [x] Recorded the owner's "never publish this app" instruction in memory.
