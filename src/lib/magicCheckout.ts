@@ -1,11 +1,13 @@
 // Browser side of Razorpay Magic Checkout: switch, script loader and backend calls.
 import { supabase } from "@/integrations/supabase/client";
+import type { PaidTotal, TrackedLine } from "@/lib/metaPixel";
 import { hasMagicTestFlag, readUtm, shouldUseMagic, type MagicConfig } from "@/lib/magicCheckoutRules";
 
 const SCRIPT_URL = "https://checkout.razorpay.com/v1/magic-checkout.js";
 const TEST_KEY = "bz_magic_test";
 const UTM_KEY = "bz_magic_utm";
 const PENDING_KEY = "bz_magic_pending_payment";
+const LINES_KEY = "bz_magic_checkout_lines";
 
 export interface MagicPayment {
   razorpay_payment_id: string;
@@ -103,11 +105,31 @@ export async function createMagicOrder(cartId: string): Promise<{ orderId: strin
   return { orderId: data.order_id, keyId: data.key_id };
 }
 
-export async function completeMagicOrder(payment: MagicPayment): Promise<{ orderStatusUrl: string | null }> {
+export async function completeMagicOrder(payment: MagicPayment): Promise<{ orderStatusUrl: string | null; paid: PaidTotal | null }> {
   const { data, error } = await supabase.functions.invoke("magic-complete-order", { body: payment });
   if (error || data?.status !== "completed") throw new Error("Order not confirmed yet");
   const url = data.order_status_url;
-  return { orderStatusUrl: typeof url === "string" && url.startsWith("https://") ? url : null };
+  // Filled only once the backend reports the collected amount; until then the cart value is used.
+  const paid = typeof data.paid_amount === "number" && typeof data.paid_currency === "string"
+    ? { value: data.paid_amount, currency: data.paid_currency }
+    : null;
+  return { orderStatusUrl: typeof url === "string" && url.startsWith("https://") ? url : null, paid };
+}
+
+/** The items sent to checkout, kept for this browser session so a confirmed payment can be reported with them. */
+export function saveCheckoutLines(lines: TrackedLine[]) {
+  session()?.setItem(LINES_KEY, JSON.stringify(lines));
+}
+export function readCheckoutLines(): TrackedLine[] {
+  try {
+    const parsed = JSON.parse(session()?.getItem(LINES_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+export function clearCheckoutLines() {
+  session()?.removeItem(LINES_KEY);
 }
 
 export function readPendingPayment(): MagicPayment | null {

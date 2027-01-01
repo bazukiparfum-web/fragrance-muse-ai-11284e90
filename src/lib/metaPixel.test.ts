@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/consent", () => ({ canTrack: vi.fn().mockResolvedValue(false), onConsentChange: vi.fn() }));
-import { buildCommerceParams, shopifyNumericId } from "./metaPixel";
+import { buildCommerceParams, buildPurchaseEvent, shopifyNumericId } from "./metaPixel";
 
 describe("Meta shopping event values", () => {
   it("reports the Shopify variant by its numeric catalogue ID", () => {
@@ -22,5 +22,28 @@ describe("Meta shopping event values", () => {
   it("sends nothing when there is no priced item", () => {
     expect(buildCommerceParams([])).toBeNull();
     expect(buildCommerceParams([{ variantId: "x", title: "x", amount: "abc", currencyCode: "INR", quantity: 1 }])).toBeNull();
+  });
+});
+
+describe("Meta purchase reporting", () => {
+  const diffuser = [{ variantId: "gid://shopify/ProductVariant/7", title: "Car Aroma Diffuser", amount: "5310.0", currencyCode: "INR", quantity: 1 }];
+  it("uses one event ID per payment so a retry is not counted twice", () => {
+    const first = buildPurchaseEvent("pay_ABC123", diffuser);
+    const again = buildPurchaseEvent("pay_ABC123", diffuser);
+    expect(first?.eventID).toBe("purchase_pay_ABC123");
+    expect(again?.eventID).toBe(first?.eventID);
+    expect(buildPurchaseEvent("pay_OTHER99", diffuser)?.eventID).not.toBe(first?.eventID);
+  });
+  it("reports the amount actually collected when the backend supplies it", () => {
+    const event = buildPurchaseEvent("pay_ABC123", diffuser, { value: 4248, currency: "INR" });
+    expect(event?.params).toMatchObject({ value: 4248, currency: "INR", content_ids: ["7"] });
+  });
+  it("falls back to the cart value in INR when no collected amount is known", () => {
+    expect(buildPurchaseEvent("pay_ABC123", diffuser)?.params).toMatchObject({ value: 5310, currency: "INR" });
+    expect(buildPurchaseEvent("pay_ABC123", diffuser, { value: 0, currency: "INR" })?.params.value).toBe(5310);
+  });
+  it("reports nothing without a payment or priced items", () => {
+    expect(buildPurchaseEvent("", diffuser)).toBeNull();
+    expect(buildPurchaseEvent("pay_ABC123", [])).toBeNull();
   });
 });

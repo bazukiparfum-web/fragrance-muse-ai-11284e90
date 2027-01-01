@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCartStore } from "@/stores/cartStore";
-import { trackInitiateCheckout, type TrackedLine } from "@/lib/metaPixel";
+import { trackInitiateCheckout, trackPurchase, type TrackedLine } from "@/lib/metaPixel";
 import { nextStepAfterFailure, shouldUseMagic, type MagicConfig } from "@/lib/magicCheckoutRules";
 import {
+  clearCheckoutLines,
   clearPendingPayment,
   completeMagicOrder,
   createMagicOrder,
   fetchMagicConfig,
   isMagicTest,
   loadMagicScript,
+  readCheckoutLines,
   readPendingPayment,
   rememberLandingParams,
+  saveCheckoutLines,
   savePendingPayment,
   type MagicPayment,
 } from "@/lib/magicCheckout";
@@ -28,6 +31,9 @@ interface StartOptions {
   /** Called when the customer closes the Razorpay window without paying. */
   onDismiss?: () => void;
 }
+
+/** Longest the move to the order page waits for the purchase report to leave the browser. */
+const PURCHASE_REPORT_WAIT_MS = 1500;
 
 function inFrame() {
   try {
@@ -67,9 +73,16 @@ export function useMagicCheckout() {
     try {
       const result = await completeMagicOrder(details);
       clearPendingPayment();
+      const lines = readCheckoutLines();
+      clearCheckoutLines();
       useCartStore.getState().clearCart();
       setOrderStatusUrl(result.orderStatusUrl);
       setStatus("done");
+      // The order is confirmed: report it once, and never let reporting hold the customer back.
+      await Promise.race([
+        trackPurchase(details.razorpay_payment_id, lines, result.paid),
+        new Promise<void>((resolve) => setTimeout(resolve, PURCHASE_REPORT_WAIT_MS)),
+      ]);
       if (result.orderStatusUrl) window.location.assign(result.orderStatusUrl);
     } catch {
       setStatus("pending");
@@ -105,6 +118,7 @@ export function useMagicCheckout() {
       setError(null);
       setStatus("creating");
       trackInitiateCheckout(lines);
+      saveCheckoutLines(lines);
       try {
         if (!cartId) throw new Error("No cart");
         const [order] = await Promise.all([createMagicOrder(cartId), loadMagicScript()]);

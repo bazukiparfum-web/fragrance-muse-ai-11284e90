@@ -85,31 +85,65 @@ function start(): Promise<void> {
   return (ready ??= sync());
 }
 
-function track(event: string, params?: Record<string, unknown>) {
-  void start().then(() => {
+function track(event: string, params?: Record<string, unknown>, fixedEventId?: string): Promise<boolean> {
+  return start().then(() => {
     // Re-read after the wait: a refusal made meanwhile must win.
-    if (!allowed || !window.fbq) return;
-    const eventID = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    if (params) window.fbq("track", event, params, { eventID });
-    else window.fbq("track", event, {}, { eventID });
-  }).catch(() => undefined);
+    if (!allowed || !window.fbq) return false;
+    const eventID = fixedEventId ?? crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    window.fbq("track", event, params ?? {}, { eventID });
+    return true;
+  }).catch(() => false);
 }
 
-export const trackPageView = () => track("PageView");
+export const trackPageView = () => void track("PageView");
 
 export function trackViewContent(line: TrackedLine) {
   const params = buildCommerceParams([line]);
-  if (params) track("ViewContent", params);
+  if (params) void track("ViewContent", params);
 }
 export function trackAddToCart(line: TrackedLine) {
   const params = buildCommerceParams([line]);
-  if (params) track("AddToCart", params);
+  if (params) void track("AddToCart", params);
 }
 export function trackInitiateCheckout(lines: TrackedLine[]) {
   const params = buildCommerceParams(lines);
-  if (params) track("InitiateCheckout", params);
+  if (params) void track("InitiateCheckout", params);
 }
 /** A "Notify me" sign-up; carries the cart's products when there are any. */
 export function trackLead(lines: TrackedLine[]) {
-  track("Lead", buildCommerceParams(lines) ?? undefined);
+  void track("Lead", buildCommerceParams(lines) ?? undefined);
+}
+
+/** The amount Razorpay actually collected, when the backend reports it. */
+export interface PaidTotal { value: number; currency: string }
+
+/**
+ * One Purchase per Razorpay payment: the payment ID is the event ID, so a retry or a
+ * reload reports the same purchase and Meta counts it once.
+ */
+export function buildPurchaseEvent(paymentId: string, lines: TrackedLine[], paid?: PaidTotal | null) {
+  const params = buildCommerceParams(lines);
+  if (!paymentId || !params) return null;
+  const confirmed = paid && Number.isFinite(paid.value) && paid.value > 0 && paid.currency;
+  return {
+    eventID: `purchase_${paymentId}`,
+    params: confirmed ? { ...params, value: Math.round(paid.value * 100) / 100, currency: paid.currency } : params,
+  };
+}
+
+const PURCHASE_SENT_PREFIX = "bz_meta_purchase_";
+
+/** Reports a confirmed, paid order once per payment. Resolves when the attempt is over; never throws. */
+export async function trackPurchase(paymentId: string, lines: TrackedLine[], paid?: PaidTotal | null): Promise<void> {
+  const event = buildPurchaseEvent(paymentId, lines, paid);
+  if (!event) return;
+  const key = PURCHASE_SENT_PREFIX + paymentId;
+  try {
+    if (window.localStorage.getItem(key)) return;
+  } catch { /* storage blocked: Meta still drops a repeat with the same event ID */ }
+  const sent = await track("Purchase", event.params, event.eventID);
+  if (!sent) return;
+  try {
+    window.localStorage.setItem(key, "1");
+  } catch { /* see above */ }
 }
