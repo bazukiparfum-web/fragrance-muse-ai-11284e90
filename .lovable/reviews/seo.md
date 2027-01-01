@@ -1,10 +1,10 @@
-1 finding is failing in the stored SEO review.
+0 findings remain failing in this review; the Search Console fix awaits scanner verification.
 
-These results are stale, from 14 May 2026, and need current verification before any fix is marked complete.
+Other stored results are stale, from 14 May 2026. Search Console setup was independently verified with Google on 1 January 2027.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Google Search Console isn't fully set up | mid | failing |
+| Google Search Console isn't fully set up | mid | fixed |
 | Structured data is set up for rich search results | low | passing |
 | Home page is reachable | low | passing |
 | AI summary is in place | low | passing |
@@ -12,6 +12,6 @@ These results are stale, from 14 May 2026, and need current verification before 
 | Site is indexable | low | passing |
 | Page basics are set | low | passing |
 
-Your instruction not to publish remains in force. Approval to fix SEO does not authorize publishing. Any step requiring publication will remain unfinished.
+The owner's explicitly approved one-time publishing exception was used for this setup. The general no-publishing instruction remains in force.
 
-Current verification on 1 January 2027: the Google connection is linked and accessible, but its verified-property list does not include this shop. The prepared ownership tag exists in the homepage source but is absent from the live homepage response (HTTP 200). The live sitemap returns valid XML with 42 same-origin URLs. The finding remains failing: verification, adding the property, and sitemap submission cannot be completed through the prepared META flow without publishing the tag. No publishing or live-shop changes were made.
+Current verification on 1 January 2027: the connected Google account verified the live META tag, and Google listed https://www.bazukifragrance.com/ with siteOwner access after property addition. Its existing sitemap was submitted successfully; Google downloaded it and reported 42 submitted URLs, zero errors, and zero warnings. The finding was marked fixed after all setup steps succeeded. This does not establish indexing or rankings.

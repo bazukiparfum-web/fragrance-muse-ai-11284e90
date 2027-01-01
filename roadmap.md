@@ -89,7 +89,7 @@
 - [x] Show current campaign/ad performance with explicit report dates and freshness; owner desktop/phone, campaign filtering and denied access verified; 123 tests pass.
 
 ## Google Search Console setup
-- [x] Connection linked; www.bazukifragrance.com not yet a Search Console property; live sitemap valid (42 pages).
-- [x] Google ownership tag added to the homepage source (not live).
-- [ ] Blocked by the owner's no-publishing/no-live-shop-change restriction: rechecked 1 Jan 2027, Google connection works but no verified shop property exists; the prepared ownership tag is absent from the live homepage (HTTP 200), and the live sitemap has 42 same-origin URLs. Verification, property addition and sitemap submission remain unfinished; do not publish or change the live shop.
-- [x] Recorded the owner's "never publish this app" instruction in memory.
+- [x] Existing Google connection linked and accessible; https://www.bazukifragrance.com/ verified with META and listed by Google with siteOwner access.
+- [x] Ownership tag confirmed live after the owner's explicit one-time publishing exception.
+- [x] Existing 42-URL sitemap submitted; Google downloaded it and reported zero errors and warnings on 1 Jan 2027. SEO finding gsc:gsc marked fixed, awaiting scanner verification. Indexing and rankings were not checked.
+- [x] One-time publishing exception used; the owner's general no-publishing restriction remains in force.
