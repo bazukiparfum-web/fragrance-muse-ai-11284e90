@@ -7,7 +7,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { z } from "npm:zod@3.23.8";
 import { sendTemplateEmailLogged } from "../_shared/transactional-email-templates/send-and-log.ts";
 import { safeRecipient } from "../_shared/quizEmailData.ts";
-import { checkCode, CODE_TTL_MS, PRIVATE_SESSION_FIELDS } from "./rules.ts";
+import { checkCode, CODE_TTL_MS, hasLiveCodeForSession, PRIVATE_SESSION_FIELDS } from "./rules.ts";
 
 // The stored code is keyed with a server-only secret, so it cannot be guessed
 // from the session ID alone.
@@ -153,8 +153,10 @@ serve(async (req) => {
         .from("quiz_sessions")
         .select("id")
         .eq("pending_email", email)
-        .gt("email_code_expires_at", now.toISOString())
-        .limit(1);
+        .gt("email_code_expires_at", now.toISOString());
+      // A reload or a return from the mail app must not strand this session:
+      // let it continue to the code form without sending another email.
+      if (hasLiveCodeForSession(live, session.id)) return json({ ok: true });
       if (live && live.length > 0) return json({ ok: false, reason: "code_already_sent" });
 
       const code = newCode();

@@ -4,7 +4,7 @@ import { referralDiscountAmount } from '../../supabase/functions/create-referral
 import { buildQuizAnalytics, safeGroups } from '../../supabase/functions/get-quiz-analytics/rules';
 import { normalizeOrderNumber } from '../../supabase/functions/_shared/whatsappOptin';
 import { orderHasPhone } from '../../supabase/functions/whatsapp-optin/rules';
-import { checkCode } from '../../supabase/functions/quiz-session-api/rules';
+import { checkCode, hasLiveCodeForSession } from '../../supabase/functions/quiz-session-api/rules';
 import { safeFormulaResults, safeRecipient, verifiedRecipient } from '../../supabase/functions/_shared/quizEmailData';
 
 describe('earned referral discounts', () => {
@@ -81,6 +81,17 @@ describe('quiz email recipients', () => {
     expect(safeRecipient('a@x.com\nBcc: b@y.com')).toBeNull();
     expect(safeRecipient('not-an-email')).toBeNull();
     expect(safeRecipient(null)).toBeNull();
+  });
+});
+
+describe('quiz email code requests', () => {
+  it('lets the same session reuse its live code after a reload', () => {
+    expect(hasLiveCodeForSession([{ id: 'session-1' }], 'session-1')).toBe(true);
+    expect(hasLiveCodeForSession([{ id: 'session-2' }, { id: 'session-1' }], 'session-1')).toBe(true);
+  });
+  it('does not treat another session\'s live code as this session\'s code', () => {
+    expect(hasLiveCodeForSession([{ id: 'session-2' }], 'session-1')).toBe(false);
+    expect(hasLiveCodeForSession(null, 'session-1')).toBe(false);
   });
 });
 

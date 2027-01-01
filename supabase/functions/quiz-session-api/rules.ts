@@ -13,6 +13,13 @@ export interface StoredCode {
   pending_email?: string | null;
 }
 
+export function hasLiveCodeForSession(
+  rows: Array<{ id: string }> | null,
+  sessionId: string,
+): boolean {
+  return rows?.some((row) => row.id === sessionId) ?? false;
+}
+
 export function checkCode(stored: StoredCode | null | undefined, candidateHash: string, now: Date): CodeVerdict {
   if (!stored?.email_code_hash || !stored.pending_email || !stored.email_code_expires_at) return "none";
   if (new Date(stored.email_code_expires_at).getTime() <= now.getTime()) return "expired";
