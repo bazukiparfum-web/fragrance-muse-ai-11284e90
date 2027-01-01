@@ -4,10 +4,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { carDiffuserOffer, KIT_FRAGRANCES, toggleKitFragrance } from "@/lib/diffuserFocus";
 import fragranceKitAsset from "@/assets/bazuki-diffuser-fragrance-kit.png.asset.json";
+import diffuserInteriorAsset from "@/assets/bazuki-car-diffuser-interior.jpeg.asset.json";
 
 const money = (n: number, c: string) => new Intl.NumberFormat("en-IN", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
 
-export default function CarDiffuserOffer({ handle, price, currency, className = "", selectedFragrances, onFragrancesChange }: { handle?: string; price: number; currency: string; className?: string; selectedFragrances: string[]; onFragrancesChange: (selected: string[]) => void }) {
+export default function CarDiffuserOffer({ handle, price, currency, className = "", lifestyleImage = false, selectedFragrances, onFragrancesChange }: { handle?: string; price: number; currency: string; className?: string; lifestyleImage?: boolean; selectedFragrances: string[]; onFragrancesChange: (selected: string[]) => void }) {
   const [codeCopied, setCodeCopied] = useState(false);
   const offer = carDiffuserOffer(handle, price);
   const copyCode = async () => {
@@ -21,6 +22,11 @@ export default function CarDiffuserOffer({ handle, price, currency, className = 
   if (!offer) return null;
   return (
     <section aria-labelledby="car-offer-title" className={`rounded-xl border border-primary/40 bg-gradient-to-br from-primary/10 to-card p-5 sm:p-8 ${className}`}>
+      <div className={lifestyleImage ? "grid items-center gap-6 md:grid-cols-2" : ""}>
+      {lifestyleImage && <figure className="overflow-hidden rounded-lg border border-primary/20 bg-background">
+        <img src={diffuserInteriorAsset.url} alt="Bazuki car aroma diffuser in a car interior — Make every journey feel fresh" width={769} height={961} fetchPriority="high" decoding="async" className="h-auto w-full" />
+      </figure>}
+      <div>
       <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">New year. Fresh drive.</p>
       <h2 id="car-offer-title" className="mt-3 font-display text-2xl sm:text-3xl">20% off + a complimentary fragrance kit</h2>
       <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -35,6 +41,8 @@ export default function CarDiffuserOffer({ handle, price, currency, className = 
         <span role="status" className="text-sm text-primary">{codeCopied ? "Code copied" : ""}</span>
       </div>
       <p className="mt-3 text-sm">Apply this code in Razorpay checkout. Discount applies only to the car diffuser, not additional paid oils.</p>
+      </div>
+      </div>
       <div className="mt-6 border-t border-primary/20 pt-5">
         <h3 className="flex items-center gap-2 font-semibold"><Gift className="h-5 w-5 text-primary" aria-hidden />Complimentary five-fragrance kit</h3>
         <p className="mt-2 text-sm text-muted-foreground">Choose any five different fragrances for your complimentary kit. The original five are selected below — swap them to make your own combo.</p>

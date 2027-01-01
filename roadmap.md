@@ -1,5 +1,10 @@
 # Roadmap
 
+## Diffuser landing-page visual
+- [x] Add the approved diffuser-in-car creative beside the offer, matching the dark and gold ad style; keep kit choices and checkout unchanged.
+- [x] Check desktop and phone image loading, headline clearance and offer controls; 129 tests pass. Keep unpublished.
+- [ ] Apply the visual across the owner's three websites — awaits confirmation of domains versus separate projects; publication stays blocked.
+
 ## GST-inclusive pricing
 - [x] Owner confirmed the setting was saved: Shopify's “Include sales tax in product price and shipping rate” setting; keep taxable products' Charge tax enabled and existing prices/shipping unchanged.
 - [x] Update GST-inclusive labels across product pages/cards and the Shopify cart after owner confirmation.

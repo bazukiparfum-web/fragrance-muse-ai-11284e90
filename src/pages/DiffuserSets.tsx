@@ -70,7 +70,7 @@ const DiffuserSets = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
-      <main className="container mx-auto px-4 pt-28 pb-52 lg:pb-20">
+      <main className="container mx-auto px-4 pt-32 md:pt-36 pb-52 lg:pb-20">
         <header className="mx-auto max-w-2xl text-center mb-10">
           <p className="text-xs uppercase tracking-[0.3em] text-primary">{focused ? "Bazuki 360° Aromas" : "Build your set"}</p>
           <h1 className="mt-3 font-display text-3xl md:text-5xl">{focused && selected ? selected.node.title : <>Diffuser &amp; matching oils</>}</h1>
@@ -85,7 +85,7 @@ const DiffuserSets = () => {
           <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
             <div className="space-y-12">
               {offer && (
-                <CarDiffuserOffer handle={selected?.node.handle} price={priceOf(selected!)} currency={currency} selectedFragrances={kitFragrances} onFragrancesChange={setKitFragrances} />
+                <CarDiffuserOffer lifestyleImage handle={selected?.node.handle} price={priceOf(selected!)} currency={currency} selectedFragrances={kitFragrances} onFragrancesChange={setKitFragrances} />
               )}
               <section aria-labelledby="step1">
                 <h2 id="step1" className="font-display text-xl mb-4">{focused ? "Your diffuser" : "1. Pick your diffuser"}</h2>
