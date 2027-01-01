@@ -30,6 +30,7 @@ import QuizCTABanner from '@/components/product/QuizCTABanner';
 import RelatedProducts from '@/components/product/RelatedProducts';
 import SimilarMoodCarousel from '@/components/product/SimilarMoodCarousel';
 import CarDiffuserOffer from '@/components/product/CarDiffuserOffer';
+import CarDiffuserContent, { CAR_DIFFUSER_GALLERY } from '@/components/product/CarDiffuserContent';
 import { allowsProductEngraving, carDiffuserOffer, DEFAULT_KIT_FRAGRANCES, isValidFragranceKit, fragranceKitAttributes } from '@/lib/diffuserFocus';
 
 import customAiFragranceImage from '@/assets/custom-ai-fragrance.jpg';
@@ -139,7 +140,8 @@ export default function ProductDetail() {
     () => variants.find((v) => v.id === selectedVariantId) ?? variants[0],
     [variants, selectedVariantId],
   );
-  const images = product?.images.edges ?? [];
+  const isCarDiffuser = product?.handle === 'bazuki-car-aroma-diffuser';
+  const images = isCarDiffuser ? CAR_DIFFUSER_GALLERY : product?.images.edges ?? [];
   const allowsEngraving = allowsProductEngraving(product ?? {});
   const activeEngraving = allowsEngraving && engraving.isActive;
   const isCustomScent = !!product?.handle && CUSTOM_SCENT_HANDLE_PATTERN.test(product.handle);
@@ -335,7 +337,7 @@ export default function ProductDetail() {
         <CollectionAmbience particleCount={20} />
       </div>
 
-      <main className="container relative z-10 mx-auto px-4 pb-10 pt-24 md:pt-28 lg:px-8">
+      <main className={cn('container relative z-10 mx-auto px-4 pb-10 pt-24 md:pt-28 lg:px-8', isCarDiffuser && 'pb-36')}>
         <Link
           to="/collection"
           className="inline-flex items-center gap-2 text-gold hover:text-gold-strong text-sm font-medium mb-8 transition-colors"
@@ -419,11 +421,11 @@ export default function ProductDetail() {
             )}
 
             {/* Scent Identity Strip */}
-            <ScentIdentityStrip
+            {!isCarDiffuser && <ScentIdentityStrip
               family={scentFamily}
               intensity={hasNotes ? 3 : undefined}
               keyNotes={keyNotes}
-            />
+            />}
 
             <div className="mb-8">
               <p
@@ -540,6 +542,7 @@ export default function ProductDetail() {
                 <TooltipTrigger asChild>
                   <span tabIndex={isOutOfStock ? 0 : -1} className="block mb-3">
                     <Button
+                      id={isCarDiffuser ? 'car-diffuser-add' : undefined}
                       onClick={() => { triggerAddShimmer(); handleAddToCart(); }}
                       disabled={isOutOfStock || !kitReady || addStatus === 'adding'}
                       aria-describedby={stockMessage ? 'stock-helper' : undefined}
@@ -626,13 +629,13 @@ export default function ProductDetail() {
             )}
 
             {/* AI Formula callout */}
-            <AIFormulaCallout />
+            {!isCarDiffuser && <AIFormulaCallout />}
 
             {/* Trust badges */}
-            <TrustBadges />
+            {!isCarDiffuser && <TrustBadges />}
 
             {/* Fragrance Pyramid */}
-            {hasNotes && (
+            {!isCarDiffuser && hasNotes && (
               <div className="mt-10">
                 <p
                   className="uppercase mb-4"
@@ -650,6 +653,13 @@ export default function ProductDetail() {
             )}
           </div>
         </div>
+
+        {isCarDiffuser && <CarDiffuserContent
+          price={formatPrice(priceAmount, currency)}
+          afterCode={formatPrice(carDiffuserOffer(product.handle, parseFloat(priceAmount))!.afterCode, currency)}
+          selectedFragrances={kitFragrances}
+          onOrder={() => { const button = document.getElementById('car-diffuser-add'); button?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); button?.focus({ preventScroll: true }); }}
+        />}
 
         {/* Tabs */}
         <div className="mt-16 max-w-4xl">
@@ -723,7 +733,7 @@ export default function ProductDetail() {
         )}
 
         {/* Quiz CTA banner */}
-        <QuizCTABanner />
+        {!isCarDiffuser && <QuizCTABanner />}
 
         <ReviewsSection productHandle={product.handle} productName={product.title} />
 
@@ -734,6 +744,10 @@ export default function ProductDetail() {
         <RelatedProducts excludeHandle={product.handle} family={isDiffuserProduct(product) ? "diffuser" : "default"} />
 
       </main>
+      {isCarDiffuser && <div role="region" aria-label="Mobile diffuser purchase" className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/20 bg-background/95 px-20 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <p className="mb-2 text-center text-sm text-gold">{formatPrice(priceAmount, currency)} · GST included</p>
+        <Button className="w-full" disabled={isOutOfStock || !kitReady || addStatus === 'adding'} onClick={handleAddToCart}>{addStatus === 'adding' ? 'Adding…' : 'Add to Cart'}</Button>
+      </div>}
       <Footer />
       <CheckoutLoadingOverlay
         open={isLaunching || isError}

@@ -1,5 +1,12 @@
 # Roadmap
 
+## Premium car diffuser product content
+- [x] Reuse the existing diffuser photograph and preserve the exact product in new lifestyle scenes; keep the supplied logo as reference.
+- [x] Keep the current setup and existing instructions unchanged per owner; do not duplicate perfume-specific usage steps in the new content.
+- [x] Add premium content, clean gallery, diffuser-only information and mobile purchase controls on the single product page; desktop and phone layout, loaded gallery, FAQ and order scrolling checked. 129 tests pass; build OK. No publication.
+- [ ] Real mobile cart verification: button opens Your Cart but the checked cart is empty. Shopping logic remains untouched; investigation beyond presentation requires owner's permission.
+- [ ] Confirm diffuser-specific usage wording; the current tab describes applying perfume to skin. Hand-on-control scene is omitted rather than risk inaccurate product reconstruction.
+
 ## Diffuser landing-page visual
 - [x] Add the approved diffuser-in-car creative beside the offer, matching the dark and gold ad style; keep kit choices and checkout unchanged.
 - [x] Check desktop and phone image loading, headline clearance and offer controls; 129 tests pass. Keep unpublished.
