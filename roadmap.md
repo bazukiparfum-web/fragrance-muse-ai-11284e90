@@ -5,7 +5,7 @@
 - [x] Keep the current setup and existing instructions unchanged per owner; do not duplicate perfume-specific usage steps in the new content.
 - [x] Add premium content, clean gallery, diffuser-only information and mobile purchase controls on the single product page; desktop and phone layout, loaded gallery, FAQ and order scrolling checked. 129 tests pass; build OK. No publication.
 - [x] Diffuser cart diagnosis and rejection handling: Shopify returns MERCHANDISE_OUT_OF_STOCK and quantity zero. Both diffuser pages now show the real rejection without a false success or empty drawer; creation, additions and updates check warnings. 133 tests pass; build OK.
-- [ ] Restore car diffuser purchasing: waits on owner's actual available stock and Shopify stock/fulfilment correction. Existing variant is untracked with continue-selling enabled, yet Shopify rejects it as sold out; do not invent stock or bypass Shopify.
+- [ ] Restore car diffuser purchasing: blocked on the owner adding an India shipping zone in Shopify admin (Settings > Shipping and delivery). Verified 2 Jan 2027: the variant is tracked with 100 units at location 113275011436, the cart accepts it for US/UAE/UK and rejects it as sold out for India, and the store's shipsToCountries lists 28 countries without IN. Owner confirmed stock stays at 100 and only the car diffuser changes. Do not work around it with stock, buyer country or the shipping flag.
 - [ ] Confirm diffuser-specific usage wording; the current tab describes applying perfume to skin. Hand-on-control scene is omitted rather than risk inaccurate product reconstruction.
 
 ## Diffuser landing-page visual
